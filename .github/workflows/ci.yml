@@ -25,6 +25,24 @@ jobs:
           python -m py_compile scripts/chain_calc.py scripts/chain_llm.py scripts/test_effective_done.py scripts/med_chain/*.py
           bash -n scripts/chain_monitor.sh scripts/guard/*.sh
 
+  pytest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Configure git test identity
+        run: |
+          git config --global user.name "ci-test"
+          git config --global user.email "ci-test@example.com"
+      - name: Install standalone test dependencies
+        run: pip install -r requirements-test.txt
+      - name: Run standalone pytest suite
+        run: pytest tests -q
+
   guards:
     runs-on: ubuntu-latest
     steps:

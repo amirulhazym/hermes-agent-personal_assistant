@@ -6,6 +6,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
+
 
 REPO = Path(__file__).resolve().parents[2]
 LOCK = REPO / "docs/reconciliation/hermes-runtime-source-lock.json"
@@ -65,6 +67,13 @@ def test_runtime_lock_has_one_authoritative_reconstruction_path():
 
 
 def test_reconstruction_from_pinned_local_official_commit(tmp_path: Path):
+    has_base = subprocess.run(
+        ["git", "-C", str(BASE_REPO), "cat-file", "-e", f"{LIVE_BASE}^{{commit}}"],
+        capture_output=True,
+        check=False,
+    ).returncode == 0
+    if not has_base:
+        pytest.skip(f"Pinned upstream base commit {LIVE_BASE[:10]} not present in standalone clone")
     result = run_reconstruct(tmp_path / "hermes-agent")
 
     assert result.returncode == 0, result.stdout + result.stderr

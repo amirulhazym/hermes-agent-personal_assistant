@@ -6,7 +6,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 # Add plugins dir to sys.path
-plugins_dir = Path("/home/ubuntu/hermes-agent-personal_assistant-work/plugins")
+plugins_dir = Path(__file__).resolve().parents[2] / "plugins"
 if str(plugins_dir) not in sys.path:
     sys.path.insert(0, str(plugins_dir))
 

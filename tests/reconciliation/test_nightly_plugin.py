@@ -8,6 +8,8 @@ import subprocess
 import sys
 import urllib.request
 from pathlib import Path
+
+import pytest
 from typing import Any, Callable
 
 
@@ -147,6 +149,8 @@ def test_auth_intake_stores_in_env_and_verifies_without_llm(tmp_path: Path, monk
 
 
 def test_plugin_is_discovered_in_an_isolated_enabled_profile(tmp_path: Path) -> None:
+    if not Path("/home/ubuntu/.hermes/hermes-agent").is_dir():
+        pytest.skip("Live VPS ~/.hermes/hermes-agent runtime not present (standalone/CI runner)")
     home = tmp_path / ".hermes"
     plugin_dir = home / "plugins" / "nightly-git-closure"
     plugin_dir.mkdir(parents=True)

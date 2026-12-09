@@ -4,6 +4,8 @@ from __future__ import annotations
 import hashlib
 from pathlib import Path
 
+import pytest
+
 REPO = Path(__file__).resolve().parents[2]
 SSOT_SKILL = REPO / "skills/autonomous-ai-agents/antigravity-cli/SKILL.md"
 LIVE_SKILL = Path.home() / ".hermes/skills/autonomous-ai-agents/antigravity-cli/SKILL.md"
@@ -11,7 +13,8 @@ LIVE_SKILL = Path.home() / ".hermes/skills/autonomous-ai-agents/antigravity-cli/
 
 def test_antigravity_cli_skill_exists_and_matches_live():
     assert SSOT_SKILL.is_file(), f"Missing SSOT skill: {SSOT_SKILL}"
-    assert LIVE_SKILL.is_file(), f"Missing live skill: {LIVE_SKILL}"
+    if not LIVE_SKILL.is_file():
+        pytest.skip("Live ~/.hermes antigravity-cli skill not present (standalone/CI runner)")
     assert (
         hashlib.sha256(SSOT_SKILL.read_bytes()).hexdigest()
         == hashlib.sha256(LIVE_SKILL.read_bytes()).hexdigest()
