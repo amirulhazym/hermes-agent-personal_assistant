@@ -1020,7 +1020,7 @@
       "destination": "/home/ubuntu/.hermes/scripts/nightly_git_hygiene.py",
       "kind": "runtime-deploy",
       "source": "scripts/nightly_git_hygiene.py",
-      "source_sha256": "f6f4f97ba291d353f1ebfb640ffe59e55026125f24c63438abce7cc7b0121d84"
+      "source_sha256": "22d630c04a2f9f06fcdcb3be50ec87b857d3ebb2b64a06ff1cfeb2fa787a0de4"
     },
     {
       "destination": "/home/ubuntu/.hermes/scripts/nightly_git_hygiene_timeout.sh",
