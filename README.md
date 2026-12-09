@@ -1,73 +1,100 @@
-# ⚕ Hermes — Personal AI Agent
+# ⚕ Hermes: AI Agent Harness & Multi-Channel Operations System
 
-[![Version](https://img.shields.io/badge/hermes-v0.17.0-blue)](https://github.com/NousResearch/hermes-agent)
-[![Model](https://img.shields.io/badge/DeepSeek-V4%20Flash%20%2F%20Pro-blueviolet)](https://api-docs.deepseek.com)
-[![Platforms](https://img.shields.io/badge/WhatsApp%20%2B%20Telegram-brightgreen)]()
-[![Status](https://img.shields.io/badge/phase-11%2F11%20complete-success)]()
+[![Runtime](https://img.shields.io/badge/Hermes%20Runtime-v0.21.0%20(Model--Agnostic)-356AC3)](https://github.com/NousResearch/hermes-agent)
+[![Channels](https://img.shields.io/badge/Channels-Telegram%20%7C%20WhatsApp%20%7C%20CLI-26A5E4)](#live-vps-layout--active-modules)
+[![Memory](https://img.shields.io/badge/Memory-SQLite%20FTS5%20Session%20Store-003B57?logo=sqlite&logoColor=white)](#verified-operational-proof)
+[![CI](https://img.shields.io/github/actions/workflow/status/amirulhazym/hermes-agent-personal_assistant/ci.yml?branch=main&label=CI%20(test%20%2B%20pytest%20%2B%20guards))](https://github.com/amirulhazym/hermes-agent-personal_assistant/actions/workflows/ci.yml)
+[![Status](https://img.shields.io/badge/Dogfooded%2024%2F7%20Since-June%202026-2EA043)](#executive-engineering-overview)
 
-**One brain, many faces.** A personal AI assistant that lives across WhatsApp and Telegram — same memory, same persona, same skills. Powered by DeepSeek V4. Operational since June 2026.
+> **Verified on this repo (Dec 2026):** `221` GitHub Actions CI runs (`main` green across `test`, `pytest`, and `guards`) · `105` med-chain `unittest` + `290` CI standalone `pytest` tests (`303` on VPS) · `13` active scheduled jobs · `~1,977` sessions & `~191,600+` messages in SQLite FTS5 · `9` plugins · `112` skill definitions (`29` project-specific) · `125` automation scripts.
 
-> **Current-state note (2026-08-08):** This public repository is the durable application-source and recovery record. `main` is the only permanent application-source branch. The live operator runs on the Tencent Lighthouse VPS under `/home/ubuntu/.hermes`; older WSL2/Windows descriptions below are historical unless explicitly marked current. Promotion to `main` requires one tested exact-SHA owner release approval. See `AGENTS.md` v3.
+## Executive Engineering Overview
 
-## 🧭 Live layout & active modules (2026-11-28)
+**Hermes** is a 24/7 **AI agent harness and multi-channel operations system** built by extending and hardening the model-agnostic **Nous Research Hermes** runtime (`v0.21.0`) across **Telegram, WhatsApp (local Baileys loopback bridge on `127.0.0.1:3000`, zero paid Meta API), and CLI** on a constrained `1.9 GiB RAM` Ubuntu VPS.
 
-The runtime is the Tencent Lighthouse VPS (Ubuntu, Python 3.11) — **not** the WSL2/Windows host that
-most of this document was first written on. Authoritative paths:
+### Key Engineering Capabilities Demonstrated
+- **Multi-Channel Agent Harness & Extensibility (Live):** Unifies conversational messaging (WhatsApp), admin control (Telegram), and CLI execution over `9` modular plugins, lifecycle hooks, `29` project-specific operational skills (`112` total skill definitions), `125` automation scripts, and read-only docs MCP integration (`context7`).
+- **Durable Session Memory & Provenance Hardening (Live):** Uses **SQLite FTS5** (`~1,977` sessions / `~191,600+` indexed messages) alongside compact `MEMORY.md` / `USER.md` buffers, with fail-closed `/resume` session ownership verification across Telegram/WhatsApp LID/JID boundaries (zero `NULL` chat-lane rows).
+- **Production Reliability & Governance-as-Code (`AGENTS.md` v4, Live):**
+  - Deterministic scheduled workflows (`13` active scheduled jobs, `0` paused) with atomic state writes, `.bak1/.bak2/.bak3` backup rotation, and dry-run safety modes.
+  - `300s` human-in-the-loop (HITL) approval gates and fail-closed sender/group allowlisting across config surfaces.
+  - Automated GitHub Actions CI enforcing 3 parallel gates (`test`: `105` med-chain `unittest` tests, `pytest`: clean-clone standalone `pytest` suite, and `guards`: secret-scan, PII diff screen, and `695/695` SHA-256 source-coverage manifest validation) plus exact-SHA release promotion.
+- **Multi-Agent Department Router (`DEC-001` to `DEC-010`, Architected / Next Rollout):** Deny-by-default group-to-department registry, zero raw JIDs in model output (alias indirection only), `sha256` handoff idempotency, depth cap (`<= 2`), and owner approval gates. *(Explicitly documented as architectural blueprint; vertical slice scheduled next, not yet deployed live.)*
 
-| Purpose | Live path |
-|---|---|
-| Hermes runtime (`$HERMES_HOME`) | `/home/ubuntu/.hermes` (config, `.env`, `diet-log.json`, skills, cron; `SOUL.md` stays untracked) |
-| Application-source SSOT (this repo) | `/home/ubuntu/hermes-agent-personal_assistant-work` |
-| Framework runtime (deployment-managed) | `/home/ubuntu/.hermes/hermes-agent` — never developed in place |
-| Secrets | `~/secrets/` (dir 700, files 600) |
-
-Active modules with their own documentation:
-
-- **[`huawei-health-sync/README.md`](huawei-health-sync/README.md)** — Huawei Watch Fit 4 Pro →
-  Huawei Health cloud (DRA Asia) → local JSON pipeline. Cron at 09:30 / 15:00 / 22:30 MYT through
-  `~/.hermes/scripts/huawei_health_sync.sh`; writes `~/hermes-huawei-sync/data/latest.json` and
-  mirrors burn/TDEE/weight into `~/.hermes/diet-log.json` via `sync_huawei.py --sync-diet-log`.
-- **[`skills/health/huawei-health-cloud-sync/`](skills/health/huawei-health-cloud-sync/)** — the
-  skill that operates that pipeline: token rotation, field maps, phase gates, drift/trust contract.
-- **`skills/diet-tracker/`** + **`skills/health/wearable-metrics-verification/`** — enforce the four
-  mandatory wearable rules (canonical file only, settling window, modality provenance, one dynamic
-  weight/BMR), official manufacturer nutrition-label verification before generic estimates, non-double-counting
-  for canned oil items, and natural Bahasa Melayu WhatsApp report formatting with explicit units.
-- **`plugins/hybrid-web/`** + **`plugins/search-cascade/`** + **Agent-Reach v1.6.1** (`~/.hermes/skills/research/agent-reach/SKILL.md`) —
-  web research and extraction stack combining Tavily/DDGS search cascade, Trafilatura/Crawl4AI extraction,
-  low-RAM Jina Reader (`r.jina.ai`) fallback, and `agent-reach` CLI for public web, GitHub, YouTube, and V2EX.
-- **`skills/operator/xcute/`** + `AGENTS.md` — the `/xcute` pipeline and operator constitution that
-  govern any change to this repository.
-
-Archived root documents from the WSL2 era now live under
-[`docs/archive/2026-11-legacy-briefs/`](docs/archive/2026-11-legacy-briefs/ARCHIVE_MANIFEST.md);
-the sections below that describe `F:\`, `wsl\`, or `Windows 11` are **historical record only**.
-
-```
-                         USER
-                          │
-           ┌──────────────┴──────────────┐
-           ▼                             ▼
-      WhatsApp                        Telegram
-    (daily chat)                    (admin/control)
-           │                             │
-           └──────────────┬──────────────┘
-                          ▼
-               Hermes Gateway (VPS runtime)
-                          │
-                ┌─────────┴─────────┐
-                ▼                   ▼
-          Durable Memory     DeepSeek V4
-         (cross-platform)   Flash / Pro
-```
-
-### ⚡ What Hermes Can Do
-
-| 💬 Chat | 🔍 Search | 🧠 Memory | 📓 Knowledge Base | ⏰ Proactive | 🔄 Switch |
-|---|---|---|---|---|---|
-| Natural conversation in Malay/English/rojak across both platforms | DDGS (DuckDuckGo) web search from any chat | Remembers facts, preferences, deadlines across platforms | Obsidian vault with PARA structure — Hermes reads, searches, creates notes | 27 scheduled jobs: briefings, check-ins, usage reports, **medication reminders** | `/model` to switch between DeepSeek Flash and Pro instant |
+> **Why personal/daily automation modules appear below:** Real personal-operations workflows (wearable telemetry sync, scheduled reminders, and daily EOD reporting) serve as a **24/7 dogfooding reliability workload** where missed alerts carry tangible failure cost, forcing atomic writes, deterministic Python scripts, watchdogs, and strict CI release discipline.
 
 ---
+
+## Architecture Overview
+
+![Hermes: Multi-Channel Agent Harness & Operations Architecture](docs/assets/hermes-harness-architecture.png)
+
+---
+
+## Verified Operational Proof
+
+### 1. GitHub Actions CI & Security Gates (`test` + `pytest` + `guards` Green on `main`)
+![GitHub Actions CI & Security Gates](docs/assets/screenshot-ci-actions-green.png)
+
+### 2. Clean-Clone Reproducibility & 5-Guard Release Gate
+![Clean-Clone Pytest and 5-Guard Verification](docs/assets/screenshot-clean-clone-pytest.png)
+
+### 3. Live 24/7 VPS Operations, Schedule & Governance Telemetry (Sanitized)
+![Sanitized Live VPS Operations & Governance Telemetry](docs/assets/screenshot-ops-governance-telemetry.png)
+
+---
+
+## Clone & Verify in 30 Seconds
+
+Any reviewer can clone this repository on a fresh machine (no VPS runtime or API keys required) and verify the standalone test and safety suites cleanly:
+
+```bash
+git clone https://github.com/amirulhazym/hermes-agent-personal_assistant.git
+cd hermes-agent-personal_assistant
+
+# 1. Standalone pytest suite (0 collection errors, 0 failures)
+python3 -m venv .venv
+.venv/bin/pip install -r requirements-test.txt
+.venv/bin/pytest tests -q
+
+# 2. Deterministic safety-chain unittest gates (32 unit + 73 integration = 105 tests)
+python3 -m unittest discover -s scripts/med_chain/tests -p "test_*.py"
+python3 -m unittest scripts.test_chain_adapter scripts.test_chain_llm scripts.test_effective_done scripts.test_cc_atomic scripts.test_dexa_dose_dataflow hooks.med-auto-confirm.test_time_parse
+
+# 3. Security & source-coverage manifest guards
+bash scripts/guard/secret-scan.sh --tree
+bash scripts/guard/manifest-validate.sh docs/reconciliation/v3-source-coverage-manifest.json HEAD
+```
+
+> **Collection Policy (`tests/conftest.py`):** The 28 upstream `NousResearch/hermes-agent` overlay tests (`UPSTREAM_FRAMEWORK_TEST_PATHS`) are excluded by default on standalone clones so `pytest tests -q` stays green without requiring an external framework checkout. Pass `--include-framework-tests` (or set `HERMES_INCLUDE_FRAMEWORK_TESTS=1`) when running against a mounted upstream runtime. Live-VPS parity checks automatically enforce on the VPS and skip cleanly off-VPS.
+
+---
+
+## Live VPS Layout & Active Modules
+
+> **Authoritative SSOT Policy (`AGENTS.md` v4):** This public repository is the durable application-source and recovery record (`main` is the sole permanent application-source branch). All promotions to `main` require exact-SHA owner approval (`APPROVE RELEASE <full-sha>`), secret/PII scans, and `v3-source-coverage-manifest.json` hash verification.
+
+| Purpose | Live VPS Path (`Ubuntu · Python 3.11 · 1.9 GiB RAM`) |
+|---|---|
+| Application-source SSOT (this repo) | `/home/ubuntu/hermes-agent-personal_assistant-work` |
+| Hermes runtime (`$HERMES_HOME`) | `/home/ubuntu/.hermes` (config, `.env`, runtime state, skills, cron; `SOUL.md` stays untracked) |
+| Framework runtime (deployment-managed) | `/home/ubuntu/.hermes/hermes-agent` (`v0.21.0`, never edited in place; deployed via `scripts/reconstruct_hermes_runtime.py`) |
+| Private secrets | `~/secrets/` (`chmod 700` dir, `chmod 600` files, strictly outside Git) |
+
+Active modules with dedicated documentation:
+
+- **[`AGENTS.md`](AGENTS.md)** + **[`skills/operator/xcute/SKILL.md`](skills/operator/xcute/SKILL.md)** — operator constitution (v4), single-SSOT Git lifecycle, nightly hygiene/autofix/watchdog protocol, and 5-phase `/xcute` engineering pipeline.
+- **[`plugins/hybrid-web/`](plugins/hybrid-web/)** + **[`plugins/search-cascade/`](plugins/search-cascade/)** + **[`skills/research/agent-reach/`](skills/research/agent-reach/SKILL.md)** — multi-backend web research and extraction stack (Tavily/DDGS cascade, Trafilatura/Crawl4AI, low-RAM Jina Reader fallback, Playwright child-driver leak reaper).
+- **[`huawei-health-sync/README.md`](huawei-health-sync/README.md)** + **[`skills/health/huawei-health-cloud-sync/`](skills/health/huawei-health-cloud-sync/)** — wearable telemetry sync pipeline (`09:30 / 15:00 / 23:50 MYT`) with settling-window guards, dynamic weight/BMR calculation, and strict refusal to fabricate missing metrics.
+- **[`skills/diet-tracker/`](skills/diet-tracker/)** + **[`scripts/diet_report.py`](scripts/diet_report.py)** — deterministic daily EOD reporting and label-first nutrition verification (24/7 dogfooding reliability workload).
+- **[`scripts/guard/`](scripts/guard/)** + **[`scripts/nightly_git_hygiene.py`](scripts/nightly_git_hygiene.py)** — automated secret scanning, PII diff gating, manifest validation (`695` tracked entries), and `23:55 / 00:25 / 01:55 MYT` hygiene + closure watchdog loop.
+
+---
+
+<details>
+<summary><strong>📜 Historical Record: Original June–August 2026 WSL2 Setup & Architecture Archive (Click to Expand)</strong></summary>
+
+> *Note: Archived root briefs from the WSL2 era live under [`docs/archive/2026-11-legacy-briefs/`](docs/archive/2026-11-legacy-briefs/ARCHIVE_MANIFEST.md). Everything inside this collapsible section is preserved for historical lineage only; the live production runtime is the Ubuntu VPS (`v0.21.0`, `13` active scheduled jobs) documented above.*
 
 ## 🚀 Getting Started
 
@@ -156,7 +183,7 @@ DeepSeek API (https://api.deepseek.com)
 
 | Component | Technology | Purpose |
 |---|---|---|
-| Agent framework | Hermes Agent v0.17.0 (Nous Research, MIT) | Core agent with memory, skills, cron, multi-platform |
+| Agent framework | Hermes Agent v0.17.0 (historical WSL2; live VPS is **v0.21.0**) | Core agent with memory, skills, cron, multi-platform |
 | LLM | DeepSeek V4 Flash/Pro | Primary inference model |
 | Host | WSL2 on Windows 11 + Ubuntu 24.04 LTS | Runtime environment (all data on F: drive) |
 | WhatsApp bridge | Baileys v7 (WhiskeySockets) | Unofficial WhatsApp Web protocol client |
@@ -391,8 +418,10 @@ Shows: gateway health, platform connections, cron jobs, watchdog status, disk sp
 | Sun 06:00 | Local | Log rotate |
 | Sun 10:00 | Telegram | Weekly review |
 
-**Total: 27 active cron jobs** (7 system + 20 medication reminders)
+**Historical WSL2-era total: 27 jobs** *(superseded on live VPS by `13` active scheduled jobs documented above)*
 
 ---
 
-*Powered by DeepSeek V4 · GitHub · Private repo · Last updated June 28, 2026*
+*Historical WSL2 archive footer (June 28, 2026) · Current public SSOT repo verified December 2026*
+
+</details>
