@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "base_sha": "29112bef099274229cadff79cdff7bf7b99c4b77",
-  "patch_series_digest": "0cf1a9c389657be7081a04324a9d1de20379a42b3ca6a41180c570a89bdab214",
+  "patch_series_digest": "09a90c0557e7e3812aeab6fa755a263773483fc266539f9a6c9f613fbd1bebf4",
   "destination_root": "/home/ubuntu/.hermes/hermes-agent",
   "entries": [
     {
@@ -23077,7 +23077,7 @@
     {
       "source": "hermes_cli/model_switch.py",
       "destination": "/home/ubuntu/.hermes/hermes-agent/hermes_cli/model_switch.py",
-      "sha256": "f83d3e5999186ed7a6de11b807e7325bf8d98bfe49abfa378b703094c1ba31e7",
+      "sha256": "63d0c75cb169b226f324e7a05715a61a7485e0acca1bf92a33bf049c02972d41",
       "mode": "0644"
     },
     {
@@ -31723,7 +31723,7 @@
     {
       "source": "scripts/whatsapp-bridge/bridge.js",
       "destination": "/home/ubuntu/.hermes/hermes-agent/scripts/whatsapp-bridge/bridge.js",
-      "sha256": "6830e1f5ecbf547070040865cd49cb92f932b0c213df77caf87f1e3ed4615172",
+      "sha256": "6a8c5e2d4649097b1085dc7d709bbf0bbfdf955f43579c82c15497127411ee91",
       "mode": "0644"
     },
     {
@@ -31735,7 +31735,7 @@
     {
       "source": "scripts/whatsapp-bridge/bridge.reconnect.test.mjs",
       "destination": "/home/ubuntu/.hermes/hermes-agent/scripts/whatsapp-bridge/bridge.reconnect.test.mjs",
-      "sha256": "d80e44251cc4dcc4c9b0a5937a649781e12d041ba6fd4d9de3ea1f35f25a4eda",
+      "sha256": "6ddc47ec8afb69e2af6c9d4af61f3d452405c68f7f5e18bae4fce0cb88d257c1",
       "mode": "0644"
     },
     {
@@ -31747,7 +31747,7 @@
     {
       "source": "scripts/whatsapp-bridge/bridge_helpers.js",
       "destination": "/home/ubuntu/.hermes/hermes-agent/scripts/whatsapp-bridge/bridge_helpers.js",
-      "sha256": "08703e9f3e45b7ac82aca8814a5a3543d54b5375baad7f7264bb20d5eb334ffa",
+      "sha256": "1116d41a00c702c92c2ee52c03e74f98a45a84f819cb0b12cf4b1e2773f47ca5",
       "mode": "0644"
     },
     {
@@ -31777,13 +31777,13 @@
     {
       "source": "scripts/whatsapp-bridge/package-lock.json",
       "destination": "/home/ubuntu/.hermes/hermes-agent/scripts/whatsapp-bridge/package-lock.json",
-      "sha256": "d0d73a45d0c4d22bfe311fc6dcf0e5f498a4db2b8d4a850d54de503290f25c8c",
+      "sha256": "75e3728b9c3d4ecd1ee6b2231da362682627df2b2970a41381eb2e0f53ed9e3e",
       "mode": "0644"
     },
     {
       "source": "scripts/whatsapp-bridge/package.json",
       "destination": "/home/ubuntu/.hermes/hermes-agent/scripts/whatsapp-bridge/package.json",
-      "sha256": "fabad4f584362fa41e963f5bc4444bad69446d2130947e75a0f14597cbb8f0ad",
+      "sha256": "97952699933f30f524ef59390fbf079de7ac27ab89d42ecc6d6f52dd68c7d08d",
       "mode": "0644"
     },
     {
@@ -45265,7 +45265,7 @@
     {
       "source": "tests/hermes_cli/test_model_switch_configured_provider_routing.py",
       "destination": "/home/ubuntu/.hermes/hermes-agent/tests/hermes_cli/test_model_switch_configured_provider_routing.py",
-      "sha256": "a80a46dd1ceb6947d04db3c0d6b5efacfc00278c4398ce66b39431553fe30d6e",
+      "sha256": "ccca5830267012e578272536681552923b0367c05477f2d5471b2c30da3cd41e",
       "mode": "0644"
     },
     {
@@ -65621,5 +65621,5 @@
       "mode": "0644"
     }
   ],
-  "tree_sha256": "303b3377419b80b5cdfb66b4ebcbb8092f7288ea4ee70049a789e2c0ff9a6135"
+  "tree_sha256": "2e3cd62b35e32308e21bd093449fe7bbf40212ba6682a2e6f1e567158af3130a"
 }

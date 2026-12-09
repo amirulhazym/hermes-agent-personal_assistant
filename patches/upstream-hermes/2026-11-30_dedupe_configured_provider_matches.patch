@@ -1,0 +1,50 @@
+diff --git a/hermes_cli/model_switch.py b/hermes_cli/model_switch.py
+index 1bb809a..5e0d74a 100644
+--- a/hermes_cli/model_switch.py
++++ b/hermes_cli/model_switch.py
+@@ -1527,6 +1527,9 @@ def _configured_provider_matches(
+         for entry in custom_providers:
+             if not isinstance(entry, dict):
+                 continue
++            provider_key = str(entry.get("provider_key") or "").strip()
++            if provider_key and provider_key in matches:
++                continue
+             name = entry.get("name")
+             if not isinstance(name, str) or not name.strip():
+                 continue
+diff --git a/tests/hermes_cli/test_model_switch_configured_provider_routing.py b/tests/hermes_cli/test_model_switch_configured_provider_routing.py
+index e46a480..1929140 100644
+--- a/tests/hermes_cli/test_model_switch_configured_provider_routing.py
++++ b/tests/hermes_cli/test_model_switch_configured_provider_routing.py
+@@ -122,3 +122,31 @@ def test_xai_oauth_soft_accept_preserved_when_no_match():
+     )
+     assert result.success is True, result.error_message
+     assert result.target_provider == "xai-oauth"
++
++
++def test_compatible_custom_provider_mirror_does_not_collide_with_user_provider():
++    """get_compatible_custom_providers() mirrors providers.<slug> entries with
++    `provider_key=<slug>`. `_configured_provider_matches` must not treat that
++    compatibility mirror as a second distinct provider."""
++    from hermes_cli.config import get_compatible_custom_providers
++
++    cfg = {
++        "providers": {
++            "antigravity": {
++                "name": "Google Antigravity",
++                "base_url": "http://127.0.0.1:8765/v1",
++                "default_model": "gemini-4-hydrogen",
++                "models": ["gemini-4-hydrogen", "gemini-3.8-flash"],
++            }
++        }
++    }
++    result = _run_switch(
++        raw_input="gemini-4-hydrogen",
++        current_provider="deepseek",
++        current_model="deepseek-flash",
++        user_providers=cfg["providers"],
++        custom_providers=get_compatible_custom_providers(cfg),
++    )
++    assert result.success is True, result.error_message
++    assert result.target_provider == "antigravity"
++    assert result.new_model == "gemini-4-hydrogen"

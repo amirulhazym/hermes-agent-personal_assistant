@@ -60,6 +60,41 @@
       "path": "patches/upstream-hermes/2026-10-14_gateway-startup-integrity-b1.patch",
       "sha256": "4ce08d3a83e1309c6ef2ac258ca9bcf25e1e82222caaa9ba6f96775b83502ebd",
       "description": "B1: durable incident-bound deferred SQLite integrity status without gateway startup scan, plus focused regression tests"
+    },
+    {
+      "order": 9,
+      "id": "candidate-runtime-dedupe-configured-provider-matches-20261130",
+      "path": "patches/upstream-hermes/2026-11-30_dedupe_configured_provider_matches.patch",
+      "sha256": "02c62d99787d32c06dcdb94bf3ca5ab23627cbbcfa2f2545f12fa2e84f8c464d",
+      "description": "Skip compatibility custom_providers mirror when provider_key already matched in user_providers during /model resolution."
+    },
+    {
+      "order": 10,
+      "id": "candidate-runtime-whatsapp-bridge-live-wa-version-and-keepalive-20261201",
+      "path": "patches/upstream-hermes/2026-12-01_whatsapp-bridge-live-wa-version-and-keepalive.patch",
+      "sha256": "470396621605c32386f42bb8d1eac92ed9befaf0860eab3b9df6c6a3a636080e",
+      "description": "Use live fetchLatestWaWebVersion with isLatest guard, Browsers.ubuntu(Chrome) identity, keepAliveIntervalMs=25000, graceful SIGTERM/SIGINT shutdown, and reconnect unit test."
+    },
+    {
+      "order": 11,
+      "id": "candidate-runtime-whatsapp-bridge-reconnect-single-flight-and-version-pin-20261202",
+      "path": "patches/upstream-hermes/2026-12-02_whatsapp-bridge-reconnect-single-flight-and-version-pin.patch",
+      "sha256": "09352931b172959d281753b1be44e4cfd697e1c76c1fea74e3f5dcc9b6d7002a",
+      "description": "Single-flight reconnect mutex with capped exponential backoff/jitter, old-socket teardown with generation guard, and process-lifetime WA Web version pin refreshed only on 405."
+    },
+    {
+      "order": 12,
+      "id": "candidate-runtime-whatsapp-bridge-baileys-701-20261204",
+      "path": "patches/upstream-hermes/2026-12-04_whatsapp-bridge-baileys-701.patch",
+      "sha256": "4fdf9af63ad0013ba917b0023c9144b1fea62451e026a1f7ef43d1cdf0fbfde5",
+      "description": "Pin @whiskeysockets/baileys from 7.0.0-rc13 to stable 7.0.1 in scripts/whatsapp-bridge/package.json and package-lock.json."
+    },
+    {
+      "order": 13,
+      "id": "candidate-runtime-whatsapp-bridge-persist-wa-version-on-disk-20261206",
+      "path": "patches/upstream-hermes/2026-12-06_whatsapp-bridge-persist-wa-version-on-disk.patch",
+      "sha256": "9e30c0b0898ea9a37049d1330c12b3b21b5e8098df500879aa748da7720dfdd0",
+      "description": "Persist pinned WA Web version to SESSION_DIR/wa-version.json across gateway restarts; clear and refresh only on 405 or fresh session directory."
     }
   ],
   "runtime_tree_manifest": "docs/reconciliation/hermes-runtime-tree-manifest.json",

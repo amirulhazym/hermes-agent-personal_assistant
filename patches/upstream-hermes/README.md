@@ -125,3 +125,37 @@ Active overlay replacements:
 The earlier provider-specific overlays and the temporary stale-base live-surface
 bridge are retained as historical/source-only evidence and are not active
 deployment inputs.
+
+## WhatsApp Bridge live version & keepalive hardening (2026-12-01)
+
+10. `2026-12-01_whatsapp-bridge-live-wa-version-and-keepalive.patch`
+    Purpose: use Baileys `fetchLatestWaWebVersion({})` with `isLatest` guard
+    in `bridge.js` and `bridge_helpers.js` (protecting cached live version from
+    stale `isLatest: false` fallback), align `browser: Browsers.ubuntu('Chrome')`,
+    add `keepAliveIntervalMs: 25000` / `connectTimeoutMs: 30000`, and cover the
+    non-latest fallback guard in `bridge.reconnect.test.mjs`.
+    SHA-256: `470396621605c32386f42bb8d1eac92ed9befaf0860eab3b9df6c6a3a636080e`.
+
+## WhatsApp Bridge single-flight reconnect, version pin & Baileys 7.0.1 (2026-12-02 to 2026-12-04)
+
+11. `2026-12-02_whatsapp-bridge-reconnect-single-flight-and-version-pin.patch`
+    Purpose: enforce single-flight reconnect scheduling with capped exponential
+    backoff and jitter, tear down retired sockets with a monotonic generation
+    guard, pin WA Web version per process lifetime (refresh only on 405), and
+    expand unit coverage in `bridge.reconnect.test.mjs`.
+    SHA-256: `09352931b172959d281753b1be44e4cfd697e1c76c1fea74e3f5dcc9b6d7002a`.
+
+12. `2026-12-04_whatsapp-bridge-baileys-701.patch`
+    Purpose: upgrade `@whiskeysockets/baileys` from `7.0.0-rc13` to stable
+    `7.0.1` in `scripts/whatsapp-bridge/package.json` and `package-lock.json`
+    (verified with 22/22 unit tests and 58.4h live soak including natural 503
+    and 428 reconnects with zero 401 revocations).
+    SHA-256: `4fdf9af63ad0013ba917b0023c9144b1fea62451e026a1f7ef43d1cdf0fbfde5`.
+
+13. `2026-12-06_whatsapp-bridge-persist-wa-version-on-disk.patch`
+    Purpose: persist the pinned WA Web `client_revision` to
+    `SESSION_DIR/wa-version.json` so gateway restarts reuse the exact version
+    paired with the companion session instead of fetching a newer revision and
+    triggering `401 conflict: device_removed`; clear both RAM and disk pin only
+    on explicit `405` rejection.
+    SHA-256: `9e30c0b0898ea9a37049d1330c12b3b21b5e8098df500879aa748da7720dfdd0`.
