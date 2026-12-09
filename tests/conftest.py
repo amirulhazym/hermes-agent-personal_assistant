@@ -31,6 +31,46 @@ PROJECT_ROOT = Path(__file__).parent.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
+# ── Upstream framework overlay test collection policy (T1.1) ────────────────
+# The paths below test the external upstream NousResearch/hermes-agent runtime
+# (deployed separately under ~/.hermes/hermes-agent) and collide with partial
+# source-only reference snapshots tracked in this personal repo. Exclude them
+# from standalone default collection so `pytest tests -q` is clean-clone green
+# with zero file deletions; opt in via `--include-framework-tests` or
+# `HERMES_INCLUDE_FRAMEWORK_TESTS=1`.
+UPSTREAM_FRAMEWORK_TEST_PATHS: tuple[str, ...] = (
+    "tests/agent",
+    "tests/cli",
+    "tests/gateway",
+    "tests/hermes_cli",
+    "tests/hermes_state",
+    "tests/plugins/model_providers",
+    "tests/providers",
+    "tests/run_agent",
+    "tests/test_model_forces_max_completion_tokens.py",
+)
+
+
+def pytest_addoption(parser: pytest.Parser) -> None:
+    parser.addoption(
+        "--include-framework-tests",
+        action="store_true",
+        default=False,
+        help="Also collect upstream NousResearch/hermes-agent overlay tests.",
+    )
+
+
+def pytest_ignore_collect(collection_path: Path, config: pytest.Config) -> bool:
+    if config.getoption("--include-framework-tests", default=False):
+        return False
+    if os.environ.get("HERMES_INCLUDE_FRAMEWORK_TESTS") == "1":
+        return False
+    try:
+        rel = Path(collection_path).resolve().relative_to(PROJECT_ROOT.resolve()).as_posix()
+    except ValueError:
+        return False
+    return any(rel == p or rel.startswith(f"{p}/") for p in UPSTREAM_FRAMEWORK_TEST_PATHS)
+
 
 # ── Per-file process isolation ──────────────────────────────────────────────
 # Tests run via ``scripts/run_tests_parallel.py``, which spawns a fresh

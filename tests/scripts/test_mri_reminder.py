@@ -2,7 +2,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-SCRIPT_PATH = Path("/home/ubuntu/hermes-agent-personal_assistant-work/scripts/mri_reminder.py")
+SCRIPT_PATH = Path(__file__).resolve().parents[2] / "scripts" / "mri_reminder.py"
 
 def run_script(stage: str):
     cmd = [sys.executable, str(SCRIPT_PATH), "--stage", stage]

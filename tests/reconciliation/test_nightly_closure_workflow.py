@@ -9,6 +9,8 @@ import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+import pytest
+
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 MODULE_PATH = REPO_ROOT / "scripts" / "nightly_git_hygiene.py"
@@ -920,6 +922,7 @@ def test_pending_plan_is_invalidated_when_head_changes(tmp_path: Path) -> None:
 
 
 def test_native_timeout_job_uses_profile_store_and_once_schedule(tmp_path: Path) -> None:
+    pytest.importorskip("cron.jobs", reason="Upstream hermes-agent cron.jobs runtime not installed")
     home = tmp_path / "hermes"
     scripts = _install_timeout_target(home)
     run_id = "20260831T002500Z-abcdef123456-0123456789abcdef0123456789abcdef"
@@ -950,6 +953,7 @@ def test_native_timeout_job_uses_profile_store_and_once_schedule(tmp_path: Path)
 
 
 def test_legacy_timeout_wrapper_is_fail_closed_and_does_not_self_delete(tmp_path: Path) -> None:
+    pytest.importorskip("cron.jobs", reason="Upstream hermes-agent cron.jobs runtime not installed")
     repo, hermes_home, now = _make_ahead_case(tmp_path)
     scripts = _install_timeout_target(hermes_home)
     pending = HYGIENE.run_nightly(repo_root=repo, hermes_home=hermes_home, now=now)

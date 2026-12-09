@@ -19,6 +19,15 @@ BASE_REPO = REPO
 
 @pytest.fixture(scope="module")
 def reconstructed_tree(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    import json as _json
+    base_sha = _json.loads(LOCK.read_text(encoding="utf-8"))["official_base_sha"]
+    has_base = subprocess.run(
+        ["git", "-C", str(BASE_REPO), "cat-file", "-e", f"{base_sha}^{{commit}}"],
+        capture_output=True,
+        check=False,
+    ).returncode == 0
+    if not has_base:
+        pytest.skip(f"Pinned upstream base commit {base_sha[:10]} not present in standalone clone")
     output = tmp_path_factory.mktemp("runtime") / "hermes-agent"
     result = subprocess.run(
         [

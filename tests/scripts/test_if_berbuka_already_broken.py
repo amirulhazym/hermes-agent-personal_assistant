@@ -86,4 +86,10 @@ def test_reminder_fire_time_unchanged(mod, monkeypatch):
         "2026-11-23": {"last_intake_time": "19:40 (boss)"},
         "2026-11-24": {},
     }))
+    real_plan = mod.berbuka_plan
+    monkeypatch.setattr(
+        mod,
+        "berbuka_plan",
+        lambda now=None: real_plan(now or datetime(2026, 11, 24, 16, 38, tzinfo=MYT)),
+    )
     assert mod.berbuka_target_hhmm() == "10:40"
