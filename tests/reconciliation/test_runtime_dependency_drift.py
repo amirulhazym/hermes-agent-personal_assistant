@@ -9,6 +9,12 @@ from pathlib import Path
 
 import pytest
 
+def _has_accessible_dir(path: Path) -> bool:
+    try:
+        return path.is_dir()
+    except OSError:
+        return False
+
 
 ANTIGRAVITY_BASE_SHA = "097db5303a610d7e5d75a2fef58d4aefb18436d6"
 ANTIGRAVITY_LOCAL_HEAD = "8cccbb6b891164f7aeceb09695e43b4a12d6a83e"
@@ -140,7 +146,7 @@ def test_antigravity_provider_live_parity_with_main_repo_patch(tmp_path: Path):
     manifest_path = repo / "docs/reconciliation/antigravity-model-refresh-deploy-manifest.json"
     marker_name = "DO_NOT_EDIT_LIVE_RUNTIME.md"
 
-    if not live_agy.exists():
+    if not _has_accessible_dir(live_agy):
         pytest.skip("Live VPS ~/.hermes/plugins/antigravity-provider not present (standalone/CI runner)")
     live_storage_before = git_storage_snapshot(live_agy)
     assert manifest_path.is_file(), "antigravity selective-deploy manifest must exist"
@@ -273,7 +279,7 @@ def test_antigravity_provider_candidate_reconstruction_chain(tmp_path: Path):
     """Rebuild the Antigravity candidate from the pinned upstream base and ordered SSOT patches."""
     repo = Path(__file__).resolve().parents[2]
     live_agy = Path("/home/ubuntu/.hermes/plugins/antigravity-provider")
-    if not live_agy.exists():
+    if not _has_accessible_dir(live_agy):
         pytest.skip("Live VPS ~/.hermes/plugins/antigravity-provider not present (standalone/CI runner)")
     candidate = tmp_path / "antigravity-provider"
 
@@ -353,7 +359,7 @@ def verify_authoritative_reconstruction_contract(
 
     # Verify base commit is resolvable in VPS repository object store
     # (standalone/CI clones of origin/main do not carry external upstream objects)
-    if Path("/home/ubuntu/.hermes").is_dir():
+    if _has_accessible_dir(Path("/home/ubuntu/.hermes")):
         res_base = subprocess.run(
             ["git", "-C", str(repo_path), "cat-file", "-t", base_sha],
             capture_output=True,

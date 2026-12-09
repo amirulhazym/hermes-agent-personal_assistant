@@ -10,6 +10,12 @@ import urllib.request
 from pathlib import Path
 
 import pytest
+
+def _has_accessible_dir(path: Path) -> bool:
+    try:
+        return path.is_dir()
+    except OSError:
+        return False
 from typing import Any, Callable
 
 
@@ -149,7 +155,7 @@ def test_auth_intake_stores_in_env_and_verifies_without_llm(tmp_path: Path, monk
 
 
 def test_plugin_is_discovered_in_an_isolated_enabled_profile(tmp_path: Path) -> None:
-    if not Path("/home/ubuntu/.hermes/hermes-agent").is_dir():
+    if not _has_accessible_dir(Path("/home/ubuntu/.hermes/hermes-agent")):
         pytest.skip("Live VPS ~/.hermes/hermes-agent runtime not present (standalone/CI runner)")
     home = tmp_path / ".hermes"
     plugin_dir = home / "plugins" / "nightly-git-closure"
