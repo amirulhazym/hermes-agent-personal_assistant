@@ -1,0 +1,48 @@
+# Public sanitized multi-agent department registry template (Tier 2 — Slice v1).
+# Live private group JIDs stay strictly outside Git in ~/.hermes/secrets/departments.local.yaml
+# or environment variables referenced via ${ENV} placeholders below.
+
+schema_version: "1.0"
+
+departments:
+  account_finance:
+    display_name: "Account & Finance"
+    whatsapp_group_jid: "${JID_ACCOUNT}"
+    status: "active"
+    specialist_profile: "profiles/account-expert"
+    aliases:
+      - "@account"
+      - "@finance-agent"
+    memory_namespace: "mem_account"
+    workspace_root: "workspaces/account"
+    allowed_target_departments:
+      - "hermes_system"
+    approval_policy: "owner_confirm_external_write"
+    max_handoff_depth: 2
+
+  hermes_system:
+    display_name: "Hermes System & Ops"
+    whatsapp_group_jid: "${JID_HERMES_SYSTEM}"
+    status: "active"
+    specialist_profile: "profiles/system-expert"
+    aliases:
+      - "@system-agent"
+      - "@ops"
+    memory_namespace: "mem_system"
+    workspace_root: "workspaces/system"
+    allowed_target_departments: []
+    approval_policy: "auto_record_owner_approve_prod_change"
+    max_handoff_depth: 2
+
+  # Non-department sandbox: explicitly denied for inbound department routing and cross-dept handoffs
+  ai_random:
+    display_name: "AI Sandbox (Non-Department)"
+    whatsapp_group_jid: "${JID_SANDBOX}"
+    status: "sandbox"
+    specialist_profile: "profiles/sandbox"
+    aliases: []
+    memory_namespace: "mem_sandbox"
+    workspace_root: "workspaces/sandbox"
+    allowed_target_departments: []
+    approval_policy: "deny_all"
+    max_handoff_depth: 0
