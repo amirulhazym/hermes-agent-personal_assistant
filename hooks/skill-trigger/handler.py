@@ -38,6 +38,22 @@ TRIGGER_MAP: list[tuple[str, str]] = [
     (r"\b[A-Ea-e]\s*siap\b",       "med-tracker"),   # "B siap"
     (r"\bselesai[a-z]*\s*[A-Ea-e]\b", "med-tracker"), # "selesai D"
 
+    # Diet & Nutrition domain — auto-load diet-tracker on diet/fasting/recap queries
+    (r"\bdiet\b",                 "diet-tracker"),
+    (r"\bkalori\b",               "diet-tracker"),
+    (r"\bcalories?\b",            "diet-tracker"),
+    (r"\bdefisit\b",              "diet-tracker"),
+    (r"\bdeficit\b",              "diet-tracker"),
+    (r"\bprotein\b",              "diet-tracker"),
+    (r"\bmakros?\b",              "diet-tracker"),
+    (r"\bmacros?\b",              "diet-tracker"),
+    (r"\bpuasa\b",                "diet-tracker"),
+    (r"\bberbuka\b",              "diet-tracker"),
+    (r"\bfasting\b",              "diet-tracker"),
+    (r"\brecap\b.*\b(?:kesihatan|diet)\b", "diet-tracker"),
+    (r"\bstatus\s+(?:kesihatan|diet)\b",   "diet-tracker"),
+    (r"\bberat\b",                "diet-tracker"),
+
     # Web Operator domain (PX-1b)
     (r"\b/browse\b",                 "web-operator"),
     (r"\bbrowse\s+(?:open|to|https?://)", "web-operator"),

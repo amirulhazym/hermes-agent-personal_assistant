@@ -18,6 +18,7 @@ Evidence rules (2026-11-06 revision):
 import argparse
 import json
 import os
+import re
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -746,12 +747,118 @@ def format_eod_report(
     return "\n".join(report)
 
 
+
+def format_whatsapp_report(
+    date_str: str,
+    log_data: dict,
+    profile_data: dict | None = None,
+    med_status: dict | None = None,
+) -> str:
+    """Compact, ADHD-friendly visual WhatsApp summary (<= 950 chars, 1 bubble)."""
+    profile = profile_data or {}
+    weight_kg = profile.get("latest_weight_kg", 59.0)
+    weight_date = profile.get("latest_weight_date", "tiada tarikh")
+    target_def = profile.get("daily_deficit_target_kcal") or profile.get("deficit_target_kcal") or 1100
+
+    total_kcal = float(log_data.get("estimated_total_calories") or 0.0)
+    prot_g = float(log_data.get("estimated_protein_g") or 0.0)
+    carb_g = float(log_data.get("estimated_carbs_g") or 0.0)
+    fat_g = float(log_data.get("estimated_fat_g") or 0.0)
+    na_mg = log_data.get("sodium_mg_estimate")
+    last_intake = re.sub(r"\s*\(kata boss\)", "", str(log_data.get("last_intake_time") or "belum direkod")).strip()
+    fasting_w = str(log_data.get("fasting_window") or "tiada data")
+    fasting_h = log_data.get("fasting_hours")
+
+    bmr = calculate_dynamic_bmr(weight_kg)
+    burn_block = log_data.get("burn") if isinstance(log_data.get("burn"), dict) else {}
+    def_block = log_data.get("deficit_uniform") if isinstance(log_data.get("deficit_uniform"), dict) else {}
+
+    tdee = float(def_block.get("tdee_kcal") or burn_block.get("tdee_kcal") or round(bmr * 1.15, 1))
+    deficit = float(def_block.get("kcal") if def_block.get("kcal") is not None else round(tdee - total_kcal, 1))
+
+    p_per_kg = prot_g / weight_kg if weight_kg else 0.0
+    floor_12 = round(weight_kg * 1.2, 1)
+    opt_16 = round(weight_kg * 1.6, 1)
+    gap_12 = round(floor_12 - prot_g, 1)
+    if prot_g >= opt_16:
+        p_status = f"capai optimum {opt_16} g"
+    elif prot_g >= floor_12:
+        p_status = f"lepas lantai {floor_12} g (kurang {round(opt_16 - prot_g, 1)} g ke optimum)"
+    else:
+        p_status = f"hampir lantai {floor_12} g (kurang {gap_12} g)"
+
+    fat_pct = round((fat_g * 9.0 / total_kcal) * 100.0, 1) if total_kcal > 0 else 0.0
+    def_gap = round(float(target_def) - deficit, 1)
+    def_note = (
+        f"kurang {def_gap:,.1f} kcal dari sasaran {target_def:,.0f} kcal"
+        if def_gap > 0
+        else f"melepasi sasaran {target_def:,.0f} kcal"
+    )
+
+    items = log_data.get("meal_items") or []
+    item_lines = []
+    for it in items:
+        if not isinstance(it, dict):
+            continue
+        t = str(it.get("time") or "").strip()
+        raw_name = str(it.get("item") or "item").split(",")[0].strip()
+        name = re.sub(r"\s*\([^)]*$", "", raw_name).strip()
+        k = it.get("kcal")
+        p = it.get("protein_g")
+        prefix = f"{t} — " if t else ""
+        if isinstance(k, (int, float)) and isinstance(p, (int, float)) and p > 0:
+            item_lines.append(f"• {prefix}{name}: {k:g} kcal | Protein {p:g} g")
+        elif isinstance(k, (int, float)):
+            item_lines.append(f"• {prefix}{name}: {k:g} kcal")
+    if not item_lines:
+        for m in (log_data.get("meals") or []):
+            item_lines.append(f"• {m}")
+
+    # Medication pending check (e.g. Slot E)
+    pending_slots = []
+    for slot, info in sorted((med_status or {}).items()):
+        if info.get("overall") != "completed":
+            pending_slots.append(f"Slot {slot}")
+    med_line = (
+        f"Ubat belum selesai: {', '.join(pending_slots)}."
+        if pending_slots
+        else "Semua slot ubat aktif selesai ✅."
+    )
+
+    fast_str = f"{fasting_w} ({fasting_h:g} jam)" if isinstance(fasting_h, (int, float)) else fasting_w
+    na_str = f" | Natrium ~{na_mg:g} mg" if isinstance(na_mg, (int, float)) else ""
+
+    lines = [
+        f"*Verdict:* Intake hari ini {total_kcal:,.1f} kcal dengan defisit *{deficit:,.1f} kcal* ({def_note}), dan protein {prot_g:g} g ({p_per_kg:.2f} g/kg).",
+        "",
+        "━━━━━━━━━━━━━━━━━━━",
+        "📋 *1. LOG MAKANAN (INTAKE)*",
+        *item_lines,
+        f"• *Jumlah:* {total_kcal:,.1f} kcal | Protein {prot_g:g} g | Karbohidrat {carb_g:g} g | Lemak {fat_g:g} g{na_str}",
+        "",
+        "━━━━━━━━━━━━━━━━━━━",
+        "🧪 *2. PROTEIN & MAKRO*",
+        f"• *Protein:* {prot_g:g} g ({p_per_kg:.2f} g/kg) — {p_status}",
+        f"• *Makro Lain:* Karbohidrat {carb_g:g} g | Lemak {fat_g:g} g ({fat_pct}% kalori)",
+        "",
+        "━━━━━━━━━━━━━━━━━━━",
+        "⚖️ *3. TENAGA KELUAR & DEFISIT*",
+        f"• *Puasa & Berat:* {fast_str} | Berat {weight_kg} kg (rekod {weight_date})",
+        f"• *Defisit:* TDEE {tdee:,.1f} kcal - Intake {total_kcal:,.1f} kcal = *{deficit:,.1f} kcal*",
+        "",
+        "━━━━━━━━━━━━━━━━━━━",
+        "⚡ *4. STATUS & TINDAKAN*",
+        f"• *Makan Terakhir:* {last_intake} | {med_line}",
+    ]
+    return "\n".join(lines)
+
+
 def main():
     parser = argparse.ArgumentParser(description="Deterministic Diet Reporter")
     parser.add_argument("--date", default=datetime.now().strftime("%Y-%m-%d"), help="Target date YYYY-MM-DD")
     parser.add_argument("--path", default=DEFAULT_DIET_LOG_PATH, help="Path to diet-log.json")
     parser.add_argument("--med-status", default=DEFAULT_MED_STATUS_PATH, help="Path to med-status.json")
-    parser.add_argument("--mode", choices=["eod", "compact"], default="eod", help="Report mode")
+    parser.add_argument("--mode", choices=["eod", "compact", "whatsapp"], default="eod", help="Report mode")
     parser.add_argument("--json", action="store_true", help="Output raw JSON data for the date")
 
     args = parser.parse_args()
@@ -773,6 +880,9 @@ def main():
 
     if args.mode == "compact":
         output = format_compact_report(args.date, day_log)
+    elif args.mode == "whatsapp":
+        med_today = load_med_status_today(args.med_status, args.date)
+        output = format_whatsapp_report(args.date, day_log, profile, med_today)
     else:
         med_today = load_med_status_today(args.med_status, args.date)
         output = format_eod_report(args.date, day_log, profile, med_today)

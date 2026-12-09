@@ -135,6 +135,44 @@ preserve the failed command, and rerun the correct validator against the exact
 candidate SHA. Do not call the candidate invalid—or the gate passed—based on a
 schema mismatch from the wrong validator input.
 
+### Numeric findings need the reviewer's exact filter, not your default one
+
+An aggregate (average deficit, p95 latency, error rate, coverage %) is a claim
+about a **filter set**, not just an arithmetic result. Before calling a
+reviewer's number "not reproducible", rerun it under the plausible variants:
+
+1. mean vs median;
+2. include vs exclude the current partial day / current hour bucket;
+3. exclude rows with a known data gap (missing intake, zero-duration span,
+   unclosed session) to mirror the reviewer's "clean" subset;
+4. a fixed window (last 7/30 days) vs all-time.
+
+Worked case 2026-11-28: a reviewer stated a 37-day average daily deficit of
+`1,147.0 kcal`. My first pass returned `1,176.1` and I reported the figure as
+unreproducible. Excluding the single gap day (164 kcal intake) reproduced
+`1,146.99` exactly. The correct output is *both* numbers plus the filter that
+separates them — not a verdict that the reviewer invented it. A wrong
+"unreproducible" call costs more trust than the original disagreement.
+
+Second rule: judge the reviewer's **proposed remediation** on mechanism, not
+authority. A fix that rewrites a computed value (clamp, floor, capped average)
+falsifies the record even when the diagnosis is right; prefer an additive
+warning line, and say plainly when your own earlier clamp proposal was wrong.
+
+### Gate artifacts must exist before you claim the phase is done
+
+When a phase requires authored artifacts (spec, tickets, plan, manifest rows),
+verify each one on disk and in the commit (`git show --stat`) before advancing.
+A string composed in a script but never written is invisible; 2026-11-28 an
+approval commit carried 9 of 10 required files because `spec.md` was never
+`open(...,'w')`-ed, and only the commit stat exposed it.
+
+When a validator run changes a committed artifact (e.g. a manifest refresh),
+the candidate SHA must change too: amend, then revalidate the new SHA. Never
+present a pre-validation SHA as the approved candidate, and treat a blanket
+"go ahead and merge" from the owner as distinct from the literal
+exact-SHA approval the repository constitution requires.
+
 ### 6. Fresh review and final gates
 
 After correction, obtain a fresh review of the corrected staged bytes. A prior
@@ -151,6 +189,32 @@ review result is stale after any candidate byte change. Then run:
 Classify the final state explicitly as `PROVEN`, `PARTIAL`, `BLOCKED`, or
 `UNVERIFIED`. A candidate PASS never means pushed, merged, deployed, reloaded,
 or live.
+
+## Forced-Stop Continuation Boundary
+
+A reviewer or verifier that reaches a tool/iteration budget, forced stop,
+timeout, or gateway-generated summary has **not** reached a completion endpoint.
+Treat any final-looking status emitted at that boundary—including "goal
+achieved"—as historical/untrusted until independently revalidated.
+
+When continuing such a review:
+
+1. Freeze the prior verdict and completed checklist as historical; do not use
+   them as current proof.
+2. Resume at the exact unresolved acceptance boundary, preserving already fresh
+   evidence unless new state contradicts it. Do not restart the whole audit
+   merely to create activity.
+3. Reconcile implementation, tests, deployment bytes, scheduler state,
+   active-process loading, external publication, and natural observation as
+   separate boundaries. Passing tests cannot close an external or live boundary.
+4. Preserve and disclose any verifier-side command/import/quoting failure, then
+   retry only the corrected probe. A corrected pass does not erase the first
+   harness failure from the audit record.
+5. Complete the acceptance matrix before issuing a final verdict. If one
+   material boundary remains unproven, state the exact gap and minimum next
+   action; never replace it with a summary or a "mostly complete" claim.
+
+Reusable continuation checklist: `references/forced-stop-continuation.md`.
 
 ## Reporting shape
 
