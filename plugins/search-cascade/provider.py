@@ -103,12 +103,51 @@ class SearchCascadeProvider(WebSearchProvider):
             return False
 
     def _search_tavily_with_key(self, query: str, limit: int, api_key: str) -> Dict[str, Any]:
-        try:
-            from plugins.web.tavily.provider import _tavily_request, _normalize_tavily_search_results
+        import urllib.error
+        import urllib.request
 
-            os.environ["TAVILY_API_KEY"] = api_key  # temp override
-            raw = _tavily_request("search", {"query": query, "max_results": min(limit, 20), "include_raw_content": False, "include_images": False})
-            return _normalize_tavily_search_results(raw)
+        payload = json.dumps(
+            {
+                "api_key": api_key,
+                "query": query,
+                "max_results": min(max(int(limit), 1), 20),
+                "include_raw_content": False,
+                "include_images": False,
+            }
+        ).encode("utf-8")
+        req = urllib.request.Request(
+            "https://api.tavily.com/search",
+            data=payload,
+            headers={
+                "Content-Type": "application/json",
+                "Accept": "application/json",
+                "User-Agent": "hermes-search-cascade/1.0",
+            },
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=15) as resp:
+                raw = json.loads(resp.read().decode("utf-8"))
+            web = []
+            for item in raw.get("results") or []:
+                url = (item.get("url") or "").strip()
+                if not url:
+                    continue
+                web.append(
+                    {
+                        "title": (item.get("title") or "").strip(),
+                        "url": url,
+                        "description": (item.get("content") or item.get("snippet") or "").strip(),
+                    }
+                )
+            return {"success": True, "data": {"web": web}}
+        except urllib.error.HTTPError as exc:
+            body = ""
+            try:
+                body = exc.read().decode("utf-8", errors="replace")[:200]
+            except Exception:
+                pass
+            return {"success": False, "error": f"tavily HTTP {exc.code}: {body or exc.reason}"}
         except Exception as exc:
             return {"success": False, "error": f"tavily exception: {exc}"}
 

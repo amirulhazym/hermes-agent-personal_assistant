@@ -12,11 +12,14 @@ Uses WhatsApp bridge first; falls back to Telegram Bot API.
 """
 
 import os
+import html
 import json
 import sys
 import time
 import subprocess
+import urllib.error
 import urllib.request
+from collections import deque
 from datetime import datetime, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -52,6 +55,8 @@ if ENV_FILE.exists():
             break
 
 STATE_FILE = HERMES_HOME / "scripts/health_state.json"
+HEALTH_LOG = HERMES_HOME / "logs/health-check.log"
+BRIDGE_LOG = HERMES_HOME / "whatsapp/bridge.log"
 LAST_CRON_OUTPUT_DIR = HERMES_HOME / "cron/output/c97c00f2fb46"
 JOBS_FILE = HERMES_HOME / "cron/jobs.json"
 MONITORED_JOB_ID = "c97c00f2fb46"
@@ -210,6 +215,17 @@ def save_state(state):
     with open(STATE_FILE, "w") as f:
         json.dump(state, f)
 
+def _log(message):
+    """Append one diagnostic line. Never raises — monitoring must not crash."""
+    try:
+        HEALTH_LOG.parent.mkdir(parents=True, exist_ok=True)
+        stamp = datetime.now(MONITOR_TIMEZONE).strftime("%Y-%m-%d %H:%M:%S %Z")
+        with open(HEALTH_LOG, "a") as f:
+            f.write(f"{stamp} {message}\n")
+    except OSError:
+        pass
+
+
 def send_whatsapp(message):
     payload = json.dumps({"chatId": WHATSAPP_CHAT_ID, "message": message}).encode()
     req = urllib.request.Request(
@@ -221,12 +237,28 @@ def send_whatsapp(message):
     try:
         with urllib.request.urlopen(req, timeout=10) as resp:
             return resp.status == 200
-    except Exception:
+    except Exception as e:
+        _log(f"whatsapp: {type(e).__name__}: {e}")
         return False
+
+
+def format_telegram_body(message):
+    """Wrap an alert in Telegram HTML, escaping the payload.
+
+    The alert body routinely contains characters Telegram's HTML parser treats
+    as tags — e.g. ``Bridge unreachable: <urlopen error [Errno 111] Connection
+    refused>``. Sending that raw with ``parse_mode=HTML`` makes the Bot API
+    reject the whole request with HTTP 400, which used to be swallowed
+    silently: alerts never arrived even though Telegram was healthy.
+    """
+    body = "🛡️ Health Monitor\n<pre>" + html.escape(message) + "</pre>"
+    return body[:3800]
+
 
 def send_telegram(message):
     token = _TELEGRAM_TOKEN
     if not token:
+        _log("telegram: no TELEGRAM_BOT_TOKEN found in .env")
         return False
     payload = json.dumps({"chat_id": TELEGRAM_CHAT_ID, "text": message, "parse_mode": "HTML"}).encode()
     req = urllib.request.Request(
@@ -238,25 +270,58 @@ def send_telegram(message):
     try:
         with urllib.request.urlopen(req, timeout=10) as resp:
             data = json.loads(resp.read())
-            return data.get("ok", False)
-    except Exception:
+            ok = bool(data.get("ok", False))
+            if not ok:
+                _log(f"telegram: API returned ok=false: {str(data)[:300]}")
+            return ok
+    except urllib.error.HTTPError as e:
+        try:
+            detail = e.read().decode("utf-8", "replace")[:300]
+        except Exception:
+            detail = ""
+        _log(f"telegram: HTTP {e.code}: {detail}")
         return False
+    except Exception as e:
+        _log(f"telegram: {type(e).__name__}: {e}")
+        return False
+
 
 def notify(message):
     whatsapp_ok = send_whatsapp(message)
-    telegram_ok = send_telegram(f"🛡️ Health Monitor\n<pre>{message}</pre>")
+    telegram_ok = send_telegram(format_telegram_body(message))
+    if not (whatsapp_ok or telegram_ok):
+        _log("notify: every channel failed; fingerprint NOT advanced, retrying next tick")
     return whatsapp_ok or telegram_ok
 
-def check_gateway():
+def check_gateway(retries=3, delay_sec=5):
+    last_err = "Bridge status: unknown"
+    for attempt in range(retries):
+        try:
+            req = urllib.request.Request(f"{WHATSAPP_BRIDGE}/health", method="GET")
+            with urllib.request.urlopen(req, timeout=10) as resp:
+                data = json.loads(resp.read())
+                if data.get("status") == "connected":
+                    return True, None
+                last_err = f"Bridge status: {data.get('status')}"
+        except Exception as e:
+            last_err = f"Bridge unreachable: {e}"
+        if attempt < retries - 1:
+            time.sleep(delay_sec)
+    return False, last_err
+
+def _bridge_logged_out_recent(max_lines=120):
+    """True when the bridge tail shows a revoked/logged-out WhatsApp session.
+
+    Distinguishes 'session revoked, re-pair needed' from a generic transport
+    blip, so the alert tells the owner what action to take.
+    """
     try:
-        req = urllib.request.Request(f"{WHATSAPP_BRIDGE}/health", method="GET")
-        with urllib.request.urlopen(req, timeout=10) as resp:
-            data = json.loads(resp.read())
-            if data.get("status") == "connected":
-                return True, None
-            return False, f"Bridge status: {data.get('status')}"
-    except Exception as e:
-        return False, f"Bridge unreachable: {e}"
+        with open(BRIDGE_LOG, errors="ignore") as f:
+            tail = deque(f, maxlen=max_lines)
+    except OSError:
+        return False
+    return any("Logged out" in line for line in tail)
+
 
 def _latest_cron_output_at():
     """Return the mtime of the newest output file, or None if absent."""
@@ -399,7 +464,10 @@ def _as_severity(result):
 
 
 def collect_checks():
-    bridge = check_gateway()
+    bridge_ok, bridge_detail = check_gateway()
+    if not bridge_ok and _bridge_logged_out_recent():
+        bridge_detail = f"{bridge_detail} | session logged out — re-pair required"
+    bridge = (bridge_ok, bridge_detail)
     execution = check_cron_execution()
     delivery = check_cron_delivery(bridge[0], execution[0])
     return [
@@ -520,11 +588,61 @@ def run_self_test():
     case("detail-only change does not spam", detail_change,
          [("Memory", "warning", "RAM 410MB avail; swap 950/1987MB (48%)")], "none")
 
+    # ── Notification-format gate: the exact string that produced silent HTTP
+    # 400s in production ("Bridge unreachable: <urlopen error [Errno 111] ...>")
+    raw_err = "Bridge unreachable: <urlopen error [Errno 111] Connection refused>"
+    body = format_telegram_body(raw_err)
+    escaped_ok = "&lt;urlopen error [Errno 111] Connection refused&gt;" in body and "<urlopen" not in body
+    cases.append(("telegram body escapes angle brackets", "escaped" if escaped_ok else "raw", "", escaped_ok))
+
+    # ── Persistence gate: a failed delivery must not advance the fingerprint,
+    # else decide() stays silent until the 6h reminder (which fails likewise).
+    prev = dict(base, fingerprint="Bridge transport:critical", max_severity=2,
+                failed_components=["Bridge transport"], last_notified_at=now - REMIND_SECONDS - 1)
+    live_checks = [("Bridge transport", "critical", raw_err)]
+    action, reason, ns = decide(prev, live_checks, now)
+    failed_state = apply_notify_result(prev, ns, False, now)
+    cases.append((
+        "failed alert keeps fingerprint and retries",
+        action, reason,
+        action == "alert"
+        and failed_state.get("fingerprint") == prev["fingerprint"]
+        and failed_state.get("last_notified_at") == prev["last_notified_at"]
+        and failed_state.get("notify_failures") == 1,
+    ))
+    ok_state = apply_notify_result(prev, ns, True, now)
+    cases.append((
+        "delivered alert advances fingerprint",
+        action, reason,
+        ok_state.get("last_notified_at") == now
+        and ok_state.get("fingerprint") == ns.get("fingerprint")
+        and "notify_failures" not in ok_state,
+    ))
+
     passed = sum(1 for *_, g in cases if g)
     for name, action, reason, good in cases:
         print(f"{'PASS' if good else 'FAIL'}  {name}: action={action} reason={reason}")
     print(f"{passed}/{len(cases)} passed")
     return 0 if passed == len(cases) else 1
+
+def apply_notify_result(previous_state, new_state, delivered, now):
+    """Return the state to persist after a notification attempt.
+
+    A FAILED notification must not advance the fingerprint. Otherwise decide()
+    treats the fault as already reported and stays silent until the 6h
+    reminder — which fails the same way, forever. Keeping the previous
+    fingerprint makes the next 15-minute tick retry the alert.
+    """
+    if delivered:
+        out = dict(new_state)
+        out["last_notified_at"] = now
+        out.pop("last_notify_failure_at", None)
+        out.pop("notify_failures", None)
+        return out
+    out = dict(previous_state)
+    out["last_notify_failure_at"] = now
+    out["notify_failures"] = int(previous_state.get("notify_failures") or 0) + 1
+    return out
 
 
 def main(argv=None):
@@ -550,9 +668,11 @@ def main(argv=None):
         print(message or "(silent — no notification)")
         return 0
 
-    if message and notify(message):
-        new_state["last_notified_at"] = now
-    save_state(new_state)
+    if message:
+        delivered = notify(message)
+        save_state(apply_notify_result(state, new_state, delivered, now))
+    else:
+        save_state(new_state)
     return 0
 
 

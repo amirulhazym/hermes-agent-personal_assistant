@@ -498,7 +498,7 @@
       "destination": "/home/ubuntu/.hermes/hooks/skill-trigger/handler.py",
       "kind": "runtime-deploy",
       "source": "hooks/skill-trigger/handler.py",
-      "source_sha256": "c84e93196af7afd5fc5bf8124f80a45b8d83bc55ffdc07d4125c9ccfd38b474c"
+      "source_sha256": "cae11dba5e3e9a0d26bc11f751c4edddc0bd1d8a7b0733c900da9ead351b0cd9"
     },
     {
       "destination": null,
@@ -804,7 +804,7 @@
       "destination": "/home/ubuntu/.hermes/plugins/search-cascade/provider.py",
       "kind": "runtime-deploy",
       "source": "plugins/search-cascade/provider.py",
-      "source_sha256": "db551dcd95d9ee89260dbbfd67967bd21f99ed3b73fbe7dfc27cad4701308b9a"
+      "source_sha256": "2c6322c86ea10094c8250055c3f0fd8a065b404fa0030f16b77c7bb23da65966"
     },
     {
       "destination": null,
@@ -924,7 +924,7 @@
       "destination": null,
       "kind": "source-only",
       "source": "scripts/health_check.py",
-      "source_sha256": "79903f2c18ddaa1f5425e5c5ab28f5eec8f8c9b15cde0af74e20608984904648"
+      "source_sha256": "20a50cba92e1bf50df2da143212984303450fbf34b2c452a92be4f09a24c90be"
     },
     {
       "destination": null,
@@ -978,7 +978,7 @@
       "destination": "/home/ubuntu/.hermes/scripts/med_resolve.py",
       "kind": "runtime-deploy",
       "source": "scripts/med_resolve.py",
-      "source_sha256": "ac158466be08fe35af6a60d6fb7de85d0be17d2c5f589194f5451539f630dee8"
+      "source_sha256": "fefcb1068aac593fe8c04004cdbe5694e58e3907ffbb58367bf2879a79fbc6d3"
     },
     {
       "destination": null,
@@ -1578,7 +1578,7 @@
       "destination": null,
       "kind": "source-only",
       "source": "skills/agent-methodology/independent-review-verification/SKILL.md",
-      "source_sha256": "119745076610bf19b28bbd9517462ac56279e05febe6782a428416f11312cf98"
+      "source_sha256": "4505adfe818c5863c148579881b0203acd6fc833cfbd5d45eac1dddda5422b6b"
     },
     {
       "destination": null,

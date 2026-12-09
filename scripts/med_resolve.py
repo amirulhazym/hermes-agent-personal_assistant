@@ -36,6 +36,19 @@ COMPOUND_ALIASES = {
 #
 # Keep in sync with med-tracker skill's Drug-Level Confirmation Patterns.
 ALIASES = {
+    # Supplements (tiada slot, log ke diet-log.json -> supplements[])
+    "magnesium": "magnesium_lysinate",
+    "mag": "magnesium_lysinate",
+    "magnesium lysinate glycinate": "magnesium_lysinate",
+    "magnesium glycinate": "magnesium_lysinate",
+    "blackmores": "blackmores_glutathione",
+    "gluta": "blackmores_glutathione",
+    "glutathione": "blackmores_glutathione",
+    "glow glutathione": "blackmores_glutathione",
+    "bio-zinc": "biolife_zinc",
+    "biozinc": "biolife_zinc",
+    "biolife zinc": "biolife_zinc",
+    "zinc": "biolife_zinc",
     # Slot A
     "akurit": "akurit_2",
     "akurit-4": "akurit_2",
