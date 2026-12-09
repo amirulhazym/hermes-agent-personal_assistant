@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "base_sha": "29112bef099274229cadff79cdff7bf7b99c4b77",
-  "patch_series_digest": "0cf1a9c389657be7081a04324a9d1de20379a42b3ca6a41180c570a89bdab214",
+  "patch_series_digest": "09a90c0557e7e3812aeab6fa755a263773483fc266539f9a6c9f613fbd1bebf4",
   "destination_root": "/home/ubuntu/.hermes/hermes-agent",
   "entries": [
     {
@@ -13,9 +13,9 @@
     {
       "source": "hermes_cli/model_switch.py",
       "destination": "/home/ubuntu/.hermes/hermes-agent/hermes_cli/model_switch.py",
-      "sha256": "f83d3e5999186ed7a6de11b807e7325bf8d98bfe49abfa378b703094c1ba31e7",
+      "sha256": "63d0c75cb169b226f324e7a05715a61a7485e0acca1bf92a33bf049c02972d41",
       "mode": "0644"
     }
   ],
-  "tree_sha256": "7e52d7483ce569eca2f2bd1712772fcb917599f6ad124def8c6acae86d8f61bc"
+  "tree_sha256": "c5c8f759f2892d184e52e2db803fe407b88db8564b645a922c3ed350b5a25dfe"
 }

@@ -1,0 +1,330 @@
+--- a/scripts/whatsapp-bridge/bridge.js
++++ b/scripts/whatsapp-bridge/bridge.js
+@@ -388,6 +388,13 @@
+ let sock = null;
+ let connectionState = 'disconnected';
+ let isShuttingDown = false;
++// Monotonic socket generation. Every startSocket() owns one; events from an
++// older generation are ignored so a torn-down socket can never drive state.
++let socketGeneration = 0;
++// WA Web version is pinned for the process lifetime: WhatsApp revokes a
++// companion device when its client_revision changes mid-session, and the live
++// revision moved 3 times in 18h on 2026-12-01/02. Refreshed only on 405.
++let waVersion = null;
+
+ function emitPairEvent(event) {
+   if (!PAIR_JSON) return;
+@@ -396,6 +403,21 @@
+   } catch {}
+ }
+
++function teardownSocket(reason = 'reconnect') {
++  if (!sock) return;
++  const old = sock;
++  sock = null;
++  try {
++    old.ev?.removeAllListeners?.();
++  } catch {}
++  try {
++    old.end?.(undefined);
++  } catch {}
++  if (!PAIR_JSON) {
++    console.log(`🧹 Closed previous socket before ${reason}.`);
++  }
++}
++
+ const scheduleReconnect = createReconnectScheduler(() => startSocket());
+ const getWAVersion = createVersionResolver(async () => {
+   try {
+@@ -405,11 +427,30 @@
+   return fetchLatestBaileysVersion();
+ });
+
++async function resolveVersion() {
++  if (!waVersion) {
++    waVersion = await getWAVersion();
++    if (waVersion && !PAIR_JSON) {
++      console.log(`📌 Pinning WA Web version for this process: ${waVersion.join('.')}`);
++    }
++  }
++  return waVersion;
++}
++
+ async function startSocket() {
++  const generation = ++socketGeneration;
++  const isCurrent = () => generation === socketGeneration && sock !== null;
++
++  // Never build a second socket on the same auth directory while the previous
++  // one still holds listeners: that overlap is what WhatsApp answers with
++  // 401 conflict: device_removed.
++  scheduleReconnect.cancel?.();
++  teardownSocket('reconnect');
++
+   const { state, saveCreds } = await useMultiFileAuthState(SESSION_DIR);
+-  const version = await getWAVersion();
++  const version = await resolveVersion();
+
+-  sock = makeWASocket({
++  const nextSock = makeWASocket({
+     ...(version ? { version } : {}),
+     auth: state,
+     logger,
+@@ -427,10 +468,15 @@
+       return { conversation: '' };
+     },
+   });
++  sock = nextSock;
+
+-  sock.ev.on('creds.update', () => { saveCreds(); lidToPhone = buildLidMap(); });
++  nextSock.ev.on('creds.update', () => { saveCreds(); lidToPhone = buildLidMap(); });
+
+-  sock.ev.on('connection.update', (update) => {
++  nextSock.ev.on('connection.update', (update) => {
++    if (!isCurrent()) {
++      // Late event from a socket we already retired.
++      return;
++    }
+     const { connection, lastDisconnect, qr } = update;
+
+     if (qr) {
+@@ -457,23 +503,31 @@
+         }
+         process.exit(1);
+       } else {
++        // 405 = WhatsApp rejects the pinned WA Web revision. Drop the pin so
++        // the retry fetches the current one; a 503 close keeps the pin.
++        if (reason === 405 && waVersion) {
++          if (!PAIR_JSON) {
++            console.log('↻ 405 received; refreshing pinned WA Web version on reconnect.');
++          }
++          waVersion = null;
++        }
+         // 515 = restart requested (common after pairing). Always reconnect.
+         emitPairEvent({ event: 'disconnected', reason });
+         if (!PAIR_JSON) {
+           if (reason === 515) {
+             console.log('↻ WhatsApp requested restart (code 515). Reconnecting...');
+           } else {
+-            console.log(`⚠️  Connection closed (reason: ${reason}). Reconnecting in 3s...`);
++            console.log(`⚠️  Connection closed (reason: ${reason}). Scheduling reconnect...`);
+           }
+         }
+         scheduleReconnect(reason === 515 ? 1000 : 3000);
+       }
+     } else if (connection === 'open') {
+       connectionState = 'connected';
+-      const connectedUser = sock?.user
++      const connectedUser = nextSock?.user
+         ? {
+-            id: sock.user.id || null,
+-            name: sock.user.name || sock.user.verifiedName || null,
++            id: nextSock.user.id || null,
++            name: nextSock.user.name || nextSock.user.verifiedName || null,
+           }
+         : null;
+       emitPairEvent({ event: 'connected', user: connectedUser });
+--- a/scripts/whatsapp-bridge/bridge_helpers.js
++++ b/scripts/whatsapp-bridge/bridge_helpers.js
+@@ -575,22 +575,67 @@
+  * rejection is unhandled (crashes the process on modern Node), and a hang
+  * leaves the bridge permanently disconnected with nothing left to retry.
+  * Every (re)connect must go through the scheduler this returns.
++ *
++ * Hardened 2026-12-02 (incident HermesHardening-20261202-009):
++ *   - SINGLE-FLIGHT: one socket can emit several close events while a retry
++ *     is already pending. Without this guard each close scheduled its own
++ *     startSocket(), building overlapping sockets on the same auth state —
++ *     the suspected trigger for 401 `conflict: device_removed`.
++ *   - BACKOFF: repeated failures wait 2x longer each attempt (capped, with
++ *     jitter) instead of a fixed 3s, so server-side close storms are not
++ *     amplified into a tight reconnect loop.
++ *   - cancel()/pending() let the owner retire a scheduled retry before
++ *     tearing a socket down.
+  */
+ export function createReconnectScheduler(startFn, {
+   retryDelayMs = 5000,
++  maxDelayMs = 60000,
++  jitterRatio = 0.25,
+   log = console.log,
+   setTimeoutFn = setTimeout,
++  clearTimeoutFn = clearTimeout,
++  randomFn = Math.random,
+ } = {}) {
++  let timer = null;
++  let failures = 0;
++
++  function nextDelay(baseMs) {
++    // The caller's delay is used for the first attempt; each further failure
++    // doubles it (capped) before jitter is added.
++    const exp = baseMs * 2 ** Math.max(failures - 1, 0);
++    const capped = Math.min(maxDelayMs, exp);
++    return Math.min(maxDelayMs, Math.round(capped + capped * jitterRatio * randomFn()));
++  }
++
+   function scheduleReconnect(delayMs) {
+-    setTimeoutFn(() => {
++    if (timer !== null) {
++      log('⏳ Reconnect already scheduled; ignoring duplicate close event.');
++      return false;
++    }
++    timer = setTimeoutFn(() => {
++      timer = null;
+       Promise.resolve()
+         .then(startFn)
++        .then(() => {
++          failures = 0;
++        })
+         .catch((err) => {
+-          log(`⚠️  Reconnect failed (${err?.message || err}). Retrying in ${Math.round(retryDelayMs / 1000)}s...`);
++          failures += 1;
++          const wait = nextDelay(retryDelayMs);
++          log(`⚠️  Reconnect failed (${err?.message || err}). Retrying in ${Math.round(wait / 1000)}s...`);
+           scheduleReconnect(retryDelayMs);
+         });
+-    }, delayMs);
++    }, nextDelay(delayMs));
++    return true;
+   }
++
++  scheduleReconnect.cancel = () => {
++    if (timer !== null) {
++      clearTimeoutFn(timer);
++      timer = null;
++    }
++  };
++  scheduleReconnect.pending = () => timer !== null;
+   return scheduleReconnect;
+ }
+
+--- a/scripts/whatsapp-bridge/bridge.reconnect.test.mjs
++++ b/scripts/whatsapp-bridge/bridge.reconnect.test.mjs
+@@ -40,6 +40,7 @@
+     retryDelayMs: 5000,
+     log: line => logs.push(line),
+     setTimeoutFn: (fn, ms) => timers.push({ fn, ms }),
++    randomFn: () => 0,
+   });
+
+   schedule(3000);
+@@ -76,6 +77,7 @@
+       retryDelayMs: 1000,
+       log: line => logs.push(line),
+       setTimeoutFn: (fn, ms) => timers.push({ fn, ms }),
++      randomFn: () => 0,
+     },
+   );
+
+@@ -89,6 +91,113 @@
+   assert.equal(timers.length, 2);
+ }
+
++// -- single-flight / backoff (2026-12-02 hardening) ------------------------
++
++// A second close event while a retry is already pending must not schedule a
++// second socket. Regression for overlapping sockets on one auth state, which
++// WhatsApp answers with 401 conflict: device_removed.
++{
++  const timers = [];
++  const logs = [];
++  let starts = 0;
++  const schedule = createReconnectScheduler(async () => { starts += 1; }, {
++    log: line => logs.push(line),
++    setTimeoutFn: (fn, ms) => timers.push({ fn, ms }),
++    clearTimeoutFn: () => {},
++    randomFn: () => 0,
++  });
++
++  assert.equal(schedule(3000), true);
++  assert.equal(schedule(3000), false, 'duplicate close must be ignored');
++  assert.equal(schedule(1000), false, 'duplicate close must be ignored');
++  assert.equal(timers.length, 1, 'exactly one pending retry timer');
++  assert.match(logs[0], /already scheduled/);
++
++  timers[0].fn();
++  await tick();
++  await tick();
++  assert.equal(starts, 1);
++  assert.equal(schedule.pending(), false, 'pending clears once the retry runs');
++}
++
++// Repeated failures back off exponentially (capped) instead of a fixed retry.
++{
++  const timers = [];
++  const schedule = createReconnectScheduler(async () => { throw new Error('nope'); }, {
++    retryDelayMs: 5000,
++    maxDelayMs: 60000,
++    log: () => {},
++    setTimeoutFn: (fn, ms) => timers.push({ fn, ms }),
++    clearTimeoutFn: () => {},
++    randomFn: () => 0,
++  });
++
++  schedule(3000);
++  assert.equal(timers[0].ms, 3000, 'first attempt keeps the caller delay');
++  for (let i = 0; i < 4; i += 1) {
++    timers[i].fn();
++    await tick();
++    await tick();
++  }
++  assert.deepEqual(
++    timers.slice(1).map(t => t.ms),
++    [5000, 10000, 20000, 40000],
++    'delays must double per failure',
++  );
++
++  for (let i = 0; i < 3; i += 1) {
++    timers[timers.length - 1].fn();
++    await tick();
++    await tick();
++  }
++  assert.equal(timers[timers.length - 1].ms, 60000, 'delay must cap at maxDelayMs');
++}
++
++// A successful reconnect resets the backoff ladder.
++{
++  const timers = [];
++  let attempts = 0;
++  const schedule = createReconnectScheduler(async () => {
++    attempts += 1;
++    if (attempts <= 2) throw new Error('still down');
++  }, {
++    retryDelayMs: 1000,
++    log: () => {},
++    setTimeoutFn: (fn, ms) => timers.push({ fn, ms }),
++    clearTimeoutFn: () => {},
++    randomFn: () => 0,
++  });
++
++  schedule(500);
++  timers[0].fn(); await tick(); await tick();
++  assert.equal(timers[1].ms, 1000);
++  timers[1].fn(); await tick(); await tick();
++  assert.equal(timers[2].ms, 2000);
++  timers[2].fn(); await tick(); await tick();   // succeeds -> reset
++  schedule(3000);
++  assert.equal(timers[3].ms, 3000, 'backoff reset after success');
++}
++
++// cancel() retires a pending retry without running it.
++{
++  const timers = [];
++  let starts = 0;
++  const cleared = [];
++  const schedule = createReconnectScheduler(async () => { starts += 1; }, {
++    log: () => {},
++    setTimeoutFn: (fn, ms) => { timers.push({ fn, ms }); return timers.length; },
++    clearTimeoutFn: id => cleared.push(id),
++    randomFn: () => 0,
++  });
++
++  schedule(3000);
++  assert.equal(schedule.pending(), true);
++  schedule.cancel();
++  assert.equal(schedule.pending(), false);
++  assert.deepEqual(cleared, [1]);
++  assert.equal(starts, 0);
++}
++
+ // -- createVersionResolver ------------------------------------------------
+
+ // A successful fetch returns and caches the version.

@@ -1,0 +1,244 @@
+diff --git a/scripts/whatsapp-bridge/bridge.js b/scripts/whatsapp-bridge/bridge.js
+index f15363a..422aad7 100644
+--- a/scripts/whatsapp-bridge/bridge.js
++++ b/scripts/whatsapp-bridge/bridge.js
+@@ -24,7 +24,7 @@ import express from 'express';
+ import { Boom } from '@hapi/boom';
+ import pino from 'pino';
+ import path from 'path';
+-import { mkdirSync, readFileSync, existsSync, readdirSync, unlinkSync } from 'fs';
++import { mkdirSync, readFileSync, writeFileSync, existsSync, readdirSync, unlinkSync } from 'fs';
+ import { fileURLToPath } from 'url';
+ import { randomBytes, createHash } from 'crypto';
+ import { execFileSync } from 'child_process';
+@@ -36,6 +36,7 @@ import { classifyOwnerMessageGate } from './owner_message_gate.js';
+ import {
+   buildPollPayload,
+   createReconnectScheduler,
++  createPersistentVersionPin,
+   createVersionResolver,
+   buildLocationPayload,
+   buildTextSendPayload,
+@@ -391,10 +392,11 @@ let isShuttingDown = false;
+ // Monotonic socket generation. Every startSocket() owns one; events from an
+ // older generation are ignored so a torn-down socket can never drive state.
+ let socketGeneration = 0;
+-// WA Web version is pinned for the process lifetime: WhatsApp revokes a
+-// companion device when its client_revision changes mid-session, and the live
+-// revision moved 3 times in 18h on 2026-12-01/02. Refreshed only on 405.
+-let waVersion = null;
++// WA Web version is pinned per session on disk (SESSION_DIR/wa-version.json)
++// so gateway restarts keep the exact client_revision paired with this session.
++// Refreshed only when WhatsApp explicitly rejects the revision with 405 or
++// when SESSION_DIR is wiped for a fresh pairing.
++const WA_VERSION_PIN_FILE = path.join(SESSION_DIR, 'wa-version.json');
+ 
+ function emitPairEvent(event) {
+   if (!PAIR_JSON) return;
+@@ -427,15 +429,18 @@ const getWAVersion = createVersionResolver(async () => {
+   return fetchLatestBaileysVersion();
+ });
+ 
+-async function resolveVersion() {
+-  if (!waVersion) {
+-    waVersion = await getWAVersion();
+-    if (waVersion && !PAIR_JSON) {
+-      console.log(`📌 Pinning WA Web version for this process: ${waVersion.join('.')}`);
+-    }
+-  }
+-  return waVersion;
+-}
++const resolveVersion = createPersistentVersionPin({
++  filePath: WA_VERSION_PIN_FILE,
++  fetchVersionFn: getWAVersion,
++  readFileSyncFn: readFileSync,
++  writeFileSyncFn: writeFileSync,
++  unlinkSyncFn: unlinkSync,
++  mkdirSyncFn: mkdirSync,
++  dirNameFn: path.dirname,
++  log: (msg) => {
++    if (!PAIR_JSON) console.log(msg);
++  },
++});
+ 
+ async function startSocket() {
+   const generation = ++socketGeneration;
+@@ -503,13 +508,11 @@ async function startSocket() {
+         }
+         process.exit(1);
+       } else {
+-        // 405 = WhatsApp rejects the pinned WA Web revision. Drop the pin so
+-        // the retry fetches the current one; a 503 close keeps the pin.
+-        if (reason === 405 && waVersion) {
+-          if (!PAIR_JSON) {
+-            console.log('↻ 405 received; refreshing pinned WA Web version on reconnect.');
+-          }
+-          waVersion = null;
++        // 405 = WhatsApp rejects the pinned WA Web revision. Drop both RAM and
++        // disk pin so the retry fetches and persists the current one; a 503/428
++        // close or gateway restart keeps the persisted session pin.
++        if (reason === 405) {
++          resolveVersion.clear('405');
+         }
+         // 515 = restart requested (common after pairing). Always reconnect.
+         emitPairEvent({ event: 'disconnected', reason });
+diff --git a/scripts/whatsapp-bridge/bridge.reconnect.test.mjs b/scripts/whatsapp-bridge/bridge.reconnect.test.mjs
+index 072e37e..a31169e 100644
+--- a/scripts/whatsapp-bridge/bridge.reconnect.test.mjs
++++ b/scripts/whatsapp-bridge/bridge.reconnect.test.mjs
+@@ -17,6 +17,7 @@ import { strict as assert } from 'node:assert';
+ 
+ import {
+   createReconnectScheduler,
++  createPersistentVersionPin,
+   createVersionResolver,
+ } from './bridge_helpers.js';
+ 
+@@ -275,4 +276,47 @@ const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+   assert.match(logs[0], /non-latest fallback/);
+ }
+ 
++
++// -- createPersistentVersionPin (2026-12-06 disk-persisted pin) -----------
++
++// Persists fetched version to disk, reloads across simulated process restarts
++// without calling fetchVersionFn again, and clears both RAM and disk on 405.
++{
++  const files = new Map();
++  let fetches = 0;
++  const makePin = (nextVersion) => createPersistentVersionPin({
++    filePath: '/mem/session/wa-version.json',
++    fetchVersionFn: async () => {
++      fetches += 1;
++      return nextVersion;
++    },
++    readFileSyncFn: (p) => {
++      if (!files.has(p)) throw new Error('ENOENT');
++      return files.get(p);
++    },
++    writeFileSyncFn: (p, data) => files.set(p, data),
++    unlinkSyncFn: (p) => files.delete(p),
++    mkdirSyncFn: () => {},
++    dirNameFn: () => '/mem/session',
++    log: () => {},
++  });
++
++  // Process 1: fetches once and writes to disk
++  const pin1 = makePin([2, 3000, 1057137051]);
++  assert.deepEqual(await pin1(), [2, 3000, 1057137051]);
++  assert.equal(fetches, 1);
++  assert.equal(files.has('/mem/session/wa-version.json'), true);
++
++  // Process 2 (simulated gateway restart): loads from disk, ignores newer upstream version
++  const pin2 = makePin([2, 3000, 1057592915]);
++  assert.deepEqual(await pin2(), [2, 3000, 1057137051]);
++  assert.equal(fetches, 1, 'restart must reuse disk-pinned version instead of fetching');
++
++  // Explicit 405 clear removes disk pin and fetches new version
++  pin2.clear('405');
++  assert.equal(files.has('/mem/session/wa-version.json'), false);
++  assert.deepEqual(await pin2(), [2, 3000, 1057592915]);
++  assert.equal(fetches, 2);
++}
++
+ console.log('bridge.reconnect.test.mjs: all assertions passed');
+diff --git a/scripts/whatsapp-bridge/bridge_helpers.js b/scripts/whatsapp-bridge/bridge_helpers.js
+index 13bc7c1..e68a6f7 100644
+--- a/scripts/whatsapp-bridge/bridge_helpers.js
++++ b/scripts/whatsapp-bridge/bridge_helpers.js
+@@ -676,3 +676,95 @@ export function createVersionResolver(fetchVersionFn, {
+     return cachedVersion;
+   };
+ }
++
++/**
++ * Disk-backed WA Web version pin (hardening 2026-12-06).
++ *
++ * Pinning waVersion only in RAM survives in-process 503/428 reconnects, but a
++ * full gateway restart clears RAM and fetches a newer WA Web client_revision.
++ * Reconnecting an existing companion session with a different client_revision
++ * triggers 401 conflict: device_removed. Persist the pinned version inside
++ * SESSION_DIR (wa-version.json) and refresh only on explicit clear (405) or
++ * fresh session directory.
++ */
++export function createPersistentVersionPin({
++  filePath,
++  fetchVersionFn,
++  readFileSyncFn,
++  writeFileSyncFn,
++  unlinkSyncFn,
++  mkdirSyncFn,
++  dirNameFn,
++  log = console.log,
++}) {
++  let memoryVersion = null;
++
++  function isValidVersion(v) {
++    return (
++      Array.isArray(v) &&
++      v.length === 3 &&
++      v.every((n) => Number.isInteger(n) && n >= 0)
++    );
++  }
++
++  function loadFromDisk() {
++    if (!filePath || !readFileSyncFn) return null;
++    try {
++      const raw = readFileSyncFn(filePath, 'utf8');
++      const parsed = JSON.parse(raw);
++      const ver = Array.isArray(parsed) ? parsed : parsed?.version;
++      return isValidVersion(ver) ? ver : null;
++    } catch {
++      return null;
++    }
++  }
++
++  function saveToDisk(version) {
++    if (!filePath || !writeFileSyncFn || !isValidVersion(version)) return;
++    try {
++      if (mkdirSyncFn && dirNameFn) {
++        mkdirSyncFn(dirNameFn(filePath), { recursive: true });
++      }
++      writeFileSyncFn(
++        filePath,
++        JSON.stringify({ version, pinnedAt: new Date().toISOString() }, null, 2) + '\n',
++        'utf8',
++      );
++    } catch (err) {
++      log(`⚠️  Failed to persist WA Web version pin (${err?.message || err}).`);
++    }
++  }
++
++  async function resolve() {
++    if (isValidVersion(memoryVersion)) {
++      return memoryVersion;
++    }
++    const diskVersion = loadFromDisk();
++    if (diskVersion) {
++      memoryVersion = diskVersion;
++      log(`📌 Loaded persisted WA Web version for session: ${memoryVersion.join('.')}`);
++      return memoryVersion;
++    }
++    const fetched = await fetchVersionFn();
++    if (isValidVersion(fetched)) {
++      memoryVersion = fetched;
++      saveToDisk(memoryVersion);
++      log(`📌 Pinning & persisting WA Web version for session: ${memoryVersion.join('.')}`);
++    }
++    return memoryVersion;
++  }
++
++  function clear(reason = '405') {
++    memoryVersion = null;
++    if (filePath && unlinkSyncFn) {
++      try {
++        unlinkSyncFn(filePath);
++      } catch {}
++    }
++    log(`↻ Cleared persisted WA Web version pin (reason: ${reason}).`);
++  }
++
++  resolve.clear = clear;
++  resolve.current = () => memoryVersion;
++  return resolve;
++}

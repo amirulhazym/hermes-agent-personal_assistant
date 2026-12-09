@@ -1,0 +1,140 @@
+diff --git a/scripts/whatsapp-bridge/bridge.js b/scripts/whatsapp-bridge/bridge.js
+index 234cbef..afb5bd2 100644
+--- a/scripts/whatsapp-bridge/bridge.js
++++ b/scripts/whatsapp-bridge/bridge.js
+@@ -19,7 +19,7 @@
+  *   node bridge.js --port 3000 --session ~/.hermes/whatsapp/session
+  */
+
+-import { makeWASocket, useMultiFileAuthState, DisconnectReason, fetchLatestBaileysVersion, downloadMediaMessage, getAggregateVotesInPollMessage, decryptPollVote, getKeyAuthor, jidNormalizedUser } from '@whiskeysockets/baileys';
++import { makeWASocket, useMultiFileAuthState, DisconnectReason, fetchLatestBaileysVersion, fetchLatestWaWebVersion, downloadMediaMessage, getAggregateVotesInPollMessage, decryptPollVote, getKeyAuthor, jidNormalizedUser, Browsers } from '@whiskeysockets/baileys';
+ import express from 'express';
+ import { Boom } from '@hapi/boom';
+ import pino from 'pino';
+@@ -387,6 +387,7 @@ function rememberSentId(id) {
+
+ let sock = null;
+ let connectionState = 'disconnected';
++let isShuttingDown = false;
+
+ function emitPairEvent(event) {
+   if (!PAIR_JSON) return;
+@@ -396,7 +397,13 @@ function emitPairEvent(event) {
+ }
+
+ const scheduleReconnect = createReconnectScheduler(() => startSocket());
+-const getWAVersion = createVersionResolver(fetchLatestBaileysVersion);
++const getWAVersion = createVersionResolver(async () => {
++  try {
++    const res = await fetchLatestWaWebVersion({});
++    if (res?.isLatest && res?.version) return res;
++  } catch {}
++  return fetchLatestBaileysVersion();
++});
+
+ async function startSocket() {
+   const { state, saveCreds } = await useMultiFileAuthState(SESSION_DIR);
+@@ -407,9 +414,11 @@ async function startSocket() {
+     auth: state,
+     logger,
+     printQRInTerminal: false,
+-    browser: ['Hermes Agent', 'Chrome', '120.0'],
++    browser: Browsers.ubuntu('Chrome'),
+     syncFullHistory: false,
+     markOnlineOnConnect: false,
++    keepAliveIntervalMs: 25000,
++    connectTimeoutMs: 30000,
+     // Required for Baileys 7.x: without this, incoming messages that need
+     // E2EE session re-establishment are silently dropped (msg.message === null)
+     getMessage: async (key) => {
+@@ -437,6 +446,9 @@ async function startSocket() {
+     if (connection === 'close') {
+       const reason = new Boom(lastDisconnect?.error)?.output?.statusCode;
+       connectionState = 'disconnected';
++      if (isShuttingDown) {
++        return;
++      }
+
+       if (reason === DisconnectReason.loggedOut) {
+         emitPairEvent({ event: 'error', error: 'logged_out', reason });
+@@ -1132,7 +1144,7 @@ if (PAIR_ONLY) {
+     process.exit(1);
+   });
+ } else {
+-  app.listen(PORT, '127.0.0.1', () => {
++  const server = app.listen(PORT, '127.0.0.1', () => {
+     console.log(`🌉 WhatsApp bridge listening on port ${PORT} (mode: ${WHATSAPP_MODE})`);
+     console.log(`📁 Session stored in: ${SESSION_DIR}`);
+     if (ALLOWED_USERS.size > 0) {
+@@ -1152,4 +1164,16 @@ if (PAIR_ONLY) {
+     console.log();
+     scheduleReconnect(0);
+   });
++
++  function handleGracefulShutdown(sig) {
++    if (isShuttingDown) return;
++    isShuttingDown = true;
++    connectionState = 'disconnected';
++    console.log(`🛑 WhatsApp bridge received ${sig}, closing socket cleanly...`);
++    try { sock?.ws?.close(); } catch {}
++    try { server.close(); } catch {}
++    setTimeout(() => process.exit(0), 250).unref();
++  }
++  process.on('SIGTERM', () => handleGracefulShutdown('SIGTERM'));
++  process.on('SIGINT', () => handleGracefulShutdown('SIGINT'));
+ }
+diff --git a/scripts/whatsapp-bridge/bridge_helpers.js b/scripts/whatsapp-bridge/bridge_helpers.js
+index 398521f..ba81fbc 100644
+--- a/scripts/whatsapp-bridge/bridge_helpers.js
++++ b/scripts/whatsapp-bridge/bridge_helpers.js
+@@ -609,13 +609,20 @@ export function createVersionResolver(fetchVersionFn, {
+   return async function resolveVersion() {
+     let timer = null;
+     try {
+-      const { version } = await Promise.race([
++      const res = await Promise.race([
+         fetchVersionFn(),
+         new Promise((_, reject) => {
+           timer = setTimeout(() => reject(new Error('version fetch timed out')), timeoutMs);
+         }),
+       ]);
+-      cachedVersion = version;
++      const version = res?.version;
++      if (version && res?.isLatest !== false) {
++        cachedVersion = version;
++      } else if (!cachedVersion && version) {
++        cachedVersion = version;
++      } else if (res?.isLatest === false) {
++        log('⚠️  Baileys version fetch returned non-latest fallback; keeping cached version.');
++      }
+     } catch (err) {
+       log(`⚠️  Baileys version fetch failed (${err?.message || err}); using ${cachedVersion ? 'cached version' : 'library default'}.`);
+     } finally {
+diff --git a/scripts/whatsapp-bridge/bridge.reconnect.test.mjs b/scripts/whatsapp-bridge/bridge.reconnect.test.mjs
+index 70f5375..2ae55e5 100644
+--- a/scripts/whatsapp-bridge/bridge.reconnect.test.mjs
++++ b/scripts/whatsapp-bridge/bridge.reconnect.test.mjs
+@@ -147,4 +147,23 @@ const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+   assert.ok(Date.now() - before < 1000);
+ }
+
++// A silent non-latest fallback (isLatest: false) must not overwrite an
++// already cached live version.
++{
++  const logs = [];
++  let calls = 0;
++  const resolveVersion = createVersionResolver(
++    async () => {
++      calls += 1;
++      if (calls === 1) return { version: [2, 3000, 1056665813], isLatest: true };
++      return { version: [2, 3000, 1043857760], isLatest: false };
++    },
++    { log: line => logs.push(line) },
++  );
++  assert.deepEqual(await resolveVersion(), [2, 3000, 1056665813]);
++  assert.deepEqual(await resolveVersion(), [2, 3000, 1056665813]);
++  assert.equal(logs.length, 1);
++  assert.match(logs[0], /non-latest fallback/);
++}
++
+ console.log('bridge.reconnect.test.mjs: all assertions passed');
