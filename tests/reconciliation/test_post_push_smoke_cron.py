@@ -5,6 +5,12 @@ from pathlib import Path
 
 import pytest
 
+def _has_accessible_dir(path: Path) -> bool:
+    try:
+        return path.is_dir()
+    except OSError:
+        return False
+
 
 REPO = Path(__file__).resolve().parents[2]
 SCRIPT = REPO / "scripts/monitor/post_push_smoke.sh"
@@ -18,7 +24,7 @@ def _export_line(prefix: str) -> str:
 
 
 def test_cron_like_environment_can_reach_user_systemd_bus() -> None:
-    if not Path("/home/ubuntu/.hermes").is_dir():
+    if not _has_accessible_dir(Path("/home/ubuntu/.hermes")):
         pytest.skip("Live VPS user systemd hermes-gateway.service not present (standalone/CI runner)")
     xdg = _export_line("export XDG_RUNTIME_DIR=")
     dbus = _export_line("export DBUS_SESSION_BUS_ADDRESS=")

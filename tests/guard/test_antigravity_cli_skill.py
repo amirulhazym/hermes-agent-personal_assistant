@@ -6,6 +6,12 @@ from pathlib import Path
 
 import pytest
 
+def _has_accessible_file(path: Path) -> bool:
+    try:
+        return path.is_file()
+    except OSError:
+        return False
+
 REPO = Path(__file__).resolve().parents[2]
 SSOT_SKILL = REPO / "skills/autonomous-ai-agents/antigravity-cli/SKILL.md"
 LIVE_SKILL = Path.home() / ".hermes/skills/autonomous-ai-agents/antigravity-cli/SKILL.md"
@@ -13,7 +19,7 @@ LIVE_SKILL = Path.home() / ".hermes/skills/autonomous-ai-agents/antigravity-cli/
 
 def test_antigravity_cli_skill_exists_and_matches_live():
     assert SSOT_SKILL.is_file(), f"Missing SSOT skill: {SSOT_SKILL}"
-    if not LIVE_SKILL.is_file():
+    if not _has_accessible_file(LIVE_SKILL):
         pytest.skip("Live ~/.hermes antigravity-cli skill not present (standalone/CI runner)")
     assert (
         hashlib.sha256(SSOT_SKILL.read_bytes()).hexdigest()
