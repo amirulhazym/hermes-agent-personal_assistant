@@ -31,6 +31,33 @@
 
 ---
 
+## What I Built vs. Upstream Runtime
+
+To keep engineering ownership transparent, this repository extends and operates the upstream open-source runtime rather than claiming to have written the base LLM loop from scratch:
+
+| Layer | Owned by Upstream (`Nous Research hermes-agent v0.21.0`) | Engineered, Configured & Operated Here (`hermes-agent-personal_assistant`) |
+| :--- | :--- | :--- |
+| **Core Runtime Loop** | Python CLI/gateway daemon (`hermes_cli.main gateway run`), core LLM provider loop, base SQLite `state.db` schema, upstream Baileys bridge script (`bridge.js`). | 24/7 `systemd` user-service operation on a constrained `1.9 GiB RAM` VPS, env/secret isolation (`~/.hermes/.env`), memory/swap tuning, and active daily operational dogfooding (`1,983+` SQLite FTS5 sessions, `191,600+` messages). |
+| **Plugins, Hooks & Skills** | Plugin loader interface, hook event bus, bundled default skills. | `9` custom/installed plugins (`antigravity-provider`, `gemini-r6b3-guardrail`, `git-workflow-guard`, `google-workspace-commands`, `hybrid-web`, `lightclawbot`, `model-providers`, `nightly-git-closure`, `search-cascade`), `3` hooks, `29` project-specific skills (of `112` total), `125` automation scripts, and `13` active scheduled jobs. |
+| **Governance & CI Safety Gates** | None (upstream repo only ships its own framework unit tests). | `AGENTS.md` v4 exact-SHA release workflow, 3-job GitHub Actions CI (`test` + clean-clone `pytest` + `guards`), `scripts/guard/secret-scan.sh`, `pii-review.py`, `695`-file SHA-256 source-coverage manifest (`manifest_recompute.py` + `manifest-validate.sh`), and `nightly_git_hygiene.py`. |
+| **Multi-Agent Department Router** | Upstream only ships flat `gateway.platforms` group allowlists and basic profiles. | Standalone Tier 2 Slice v1 (`config/departments.example.yaml`, `router/registry.py`, `router/handoff.py`, `tests/test_router.py` with `18` unit & negative security tests, public ADR) designed and verified for fail-closed pre-prompt JID isolation and cross-department handoffs. |
+
+---
+
+## Known Limitations & Future Improvements
+
+- **Tier 2 Router Standalone Scope (Pending Live Multi-Group Cutover):** The multi-agent `router/` package (`DepartmentRegistry` + `HandoffBroker`) is currently a standalone, unit-tested vertical slice (`18` unit and negative security tests) not yet wired into the live `hermes-gateway.service` pre-prompt hook. Live WhatsApp/Telegram routing still uses upstream gateway allowlists until the live multi-group cutover (`@account`, `@health`, `@system`, `@rnd`, `@designer`, `@dev`, `@researcher`) and interactive self-onboarding (`status: onboarding`) land.
+- **Channel Transport Tradeoff:** Uses a local loopback Baileys bridge (`127.0.0.1:3000`) for zero-fee personal operations; commercial enterprise deployments should swap this adapter for official Slack Bolt, Microsoft Teams, or Meta WhatsApp Cloud APIs.
+- **Single-Host Resource & Isolation Ceiling:** Live runtime operates on a single `1.9 GiB RAM` VPS using the local shell backend (`terminal.backend: local`) with JSON-backed handoff acknowledgements. Planned hardening includes containerized shell sandboxing (`terminal.backend: docker` with dropped Linux capabilities), SQLite-backed `HandoffBroker` concurrency locks, and per-department SQLite FTS5 memory namespaces.
+- **SQLite State Growth, Incident Recovery & Deterministic Cold-Archive Tiering (Dec 2026 Operational Lesson):** Unbounded session logs previously grew the live SQLite `state.db` to `3.55 GiB` and triggered database corruption. Recovery reduced live storage to `206.51 MB` (`94.3%` reduction) by capturing an MD5-verified cold backup to Google Drive and rebuilding a clean 60-day active window (`retention_days: 60`, `auto_prune: false`). In parallel, unattended Google OAuth Testing-mode integrations hit the 7-day refresh-token expiry ceiling, requiring re-authorization or verified production credentials. Planned zero-LLM-cost (`no_agent: true`, `$0` token spend) hot/cold archive tiering will stage daily local `.jsonl.gz` snapshots, upload on days `1, 7, 14, 21, 28` to Google Drive with strict `md5Checksum` Verify-Before-Prune validation, and expose historical lookup via an on-demand `session-cold-archive` skill.
+- **Planned Context Database Upgrade: OpenViking Integration (`volcengine/OpenViking` - Architecture Roadmap, Not Yet Installed on 1.9 GiB VPS):** As multi-agent department workflows scale beyond flat Markdown files and SQLite FTS5, OpenViking is planned as the next-generation context management layer (pending host RAM headroom or a dedicated sidecar host):
+  1. **`viking://` Virtual Filesystem Context Model:** Organizes documents, reusable skills, and per-department memory under a unified hierarchical URI namespace (`viking://resources/`, `viking://agent/skills/`, `viking://user/{dept_id}/memories/`) instead of scattered local files.
+  2. **3-Tier Progressive Context Loading (`L0 -> L1 -> L2`):** Loads lightweight `L0` abstracts (`~100` tokens) first, expands to `L1` structural overviews (`~2,000` tokens) only when relevant, and fetches full `L2` payloads on demand (targeting `83-96%` token reduction compared to flat chunk injection).
+  3. **Directory-Scoped Recursive Retrieval for Multi-Agent Isolation:** Maps cleanly onto department namespaces (`@account`, `@health`, `@system`, `@rnd`, `@designer`, `@dev`, `@researcher`) by combining directory-level access scoping with semantic retrieval so each agent traverses only its authorized context tree.
+  4. **Automatic Session-to-Memory Compilation:** Extracts durable facts and operational decisions from completed conversations into structured long-term memories, complementing deterministic `.jsonl.gz` cold-archive tiering without bloating active `state.db` tables.
+
+---
+
 ## Verified Operational Proof
 
 ### 1. GitHub Actions CI & Security Gates (`test` + `pytest` + `guards` Green on `main`)
