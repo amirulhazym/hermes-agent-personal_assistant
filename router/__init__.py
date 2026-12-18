@@ -29,3 +29,5 @@ __all__ = [
     "RoutingDeniedError",
     "compute_idempotency_key",
 ]
+
+from router.onboarding import OnboardingManager, OnboardingSession

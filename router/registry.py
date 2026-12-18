@@ -42,7 +42,7 @@ class DepartmentConfig(BaseModel):
     department_id: str = Field(min_length=1)
     display_name: str = Field(min_length=1)
     whatsapp_group_jid: str = Field(min_length=1)
-    status: Literal["active", "sandbox", "disabled"]
+    status: Literal["active", "sandbox", "disabled", "onboarding"]
     specialist_profile: str = Field(min_length=1)
     aliases: tuple[str, ...] = ()
     memory_namespace: str = Field(min_length=1)
@@ -214,3 +214,12 @@ class DepartmentRegistry:
                 f"department {dept.department_id} has status={dept.status}",
             )
         return dept
+
+
+    def is_onboarding_group(self, group_jid: str) -> bool:
+        """Return True if group_jid is explicitly marked status='onboarding' or unmapped."""
+        key = (group_jid or "").strip()
+        if not key:
+            return False
+        dept = self._by_jid.get(key)
+        return dept is None or dept.status == "onboarding"
