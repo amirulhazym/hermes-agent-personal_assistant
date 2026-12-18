@@ -62,7 +62,7 @@ def broker(registry: DepartmentRegistry, tmp_path: Path) -> HandoffBroker:
 
 
 def test_loads_example_yaml_and_computes_version_fingerprint(registry: DepartmentRegistry):
-    assert registry.schema_version == "1.0"
+    assert registry.schema_version == "2.0"
     assert len(registry.config_sha256) == 64
     assert {"account_finance", "hermes_system", "core_pm", "rnd_ai", "frontend_designer", "health_med", "dev_issues", "researcher"}.issubset(set(registry.active_department_ids))
 
