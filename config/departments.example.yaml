@@ -1,10 +1,31 @@
-# Public sanitized multi-agent department registry template (Tier 2 — Slice v1).
+# Public sanitized multi-agent department registry template (Stage H2).
 # Live private group JIDs stay strictly outside Git in ~/.hermes/secrets/departments.local.yaml
 # or environment variables referenced via ${ENV} placeholders below.
 
-schema_version: "1.0"
+schema_version: "2.0"
 
 departments:
+  core_pm:
+    display_name: "Core PM / General Hermes Orchestrator"
+    whatsapp_group_jid: "${JID_CORE_PM}"
+    status: "active"
+    specialist_profile: "profiles/core-pm"
+    aliases:
+      - "@core"
+      - "@hermes"
+    memory_namespace: "mem_core_pm"
+    workspace_root: "workspaces/core_pm"
+    allowed_target_departments:
+      - "account_finance"
+      - "hermes_system"
+      - "rnd_ai"
+      - "frontend_designer"
+      - "health_med"
+      - "dev_issues"
+      - "researcher"
+    approval_policy: "owner_direct_orchestrator"
+    max_handoff_depth: 2
+
   account_finance:
     display_name: "Account & Finance"
     whatsapp_group_jid: "${JID_ACCOUNT}"
@@ -26,17 +47,90 @@ departments:
     status: "active"
     specialist_profile: "profiles/system-expert"
     aliases:
+      - "@system"
       - "@system-agent"
       - "@ops"
     memory_namespace: "mem_system"
     workspace_root: "workspaces/system"
-    allowed_target_departments: []
+    allowed_target_departments:
+      - "dev_issues"
     approval_policy: "auto_record_owner_approve_prod_change"
     max_handoff_depth: 2
 
-  # Non-department sandbox: explicitly denied for inbound department routing and cross-dept handoffs
+  rnd_ai:
+    display_name: "Self-Upgrade: AI R&D"
+    whatsapp_group_jid: "${JID_RND_AI}"
+    status: "active"
+    specialist_profile: "profiles/rnd-specialist"
+    aliases:
+      - "@rnd"
+    memory_namespace: "mem_rnd"
+    workspace_root: "workspaces/rnd"
+    allowed_target_departments:
+      - "hermes_system"
+      - "dev_issues"
+    approval_policy: "owner_confirm_external_write"
+    max_handoff_depth: 2
+
+  frontend_designer:
+    display_name: "Front-end & Designer"
+    whatsapp_group_jid: "${JID_DESIGNER}"
+    status: "active"
+    specialist_profile: "profiles/designer-specialist"
+    aliases:
+      - "@designer"
+      - "@frontend"
+    memory_namespace: "mem_designer"
+    workspace_root: "workspaces/designer"
+    allowed_target_departments:
+      - "dev_issues"
+    approval_policy: "owner_confirm_external_write"
+    max_handoff_depth: 2
+
+  health_med:
+    display_name: "Health & Med (Strictly Isolated)"
+    whatsapp_group_jid: "${JID_HEALTH_MED}"
+    status: "active"
+    specialist_profile: "profiles/health-specialist"
+    aliases:
+      - "@health"
+    memory_namespace: "mem_health_isolated"
+    workspace_root: "workspaces/health"
+    allowed_target_departments: []
+    approval_policy: "strict_isolated_health_no_cross_leak"
+    max_handoff_depth: 0
+
+  dev_issues:
+    display_name: "Dev & Issues Ticketing"
+    whatsapp_group_jid: "${JID_DEV_ISSUES}"
+    status: "active"
+    specialist_profile: "profiles/dev-specialist"
+    aliases:
+      - "@dev"
+    memory_namespace: "mem_dev"
+    workspace_root: "workspaces/dev"
+    allowed_target_departments:
+      - "hermes_system"
+    approval_policy: "auto_record_owner_approve_prod_change"
+    max_handoff_depth: 2
+
+  researcher:
+    display_name: "AI Research & Synthesis"
+    whatsapp_group_jid: "${JID_RESEARCHER}"
+    status: "active"
+    specialist_profile: "profiles/researcher-specialist"
+    aliases:
+      - "@researcher"
+    memory_namespace: "mem_researcher"
+    workspace_root: "workspaces/researcher"
+    allowed_target_departments:
+      - "rnd_ai"
+    approval_policy: "read_consult_only"
+    max_handoff_depth: 1
+
+  # Non-department sandbox: explicitly denied for inbound routing and self-onboarding
   ai_random:
-    display_name: "AI Sandbox (Non-Department)"
+    display_name: "Hermes Public Random Sandbox"
     whatsapp_group_jid: "${JID_SANDBOX}"
     status: "sandbox"
     specialist_profile: "profiles/sandbox"
@@ -45,4 +139,17 @@ departments:
     workspace_root: "workspaces/sandbox"
     allowed_target_departments: []
     approval_policy: "deny_all"
+    max_handoff_depth: 0
+
+  # Unconfigured group example awaiting Interactive Self-Onboarding (fail-closed until confirmed)
+  onboarding_candidate:
+    display_name: "Unconfigured Group (Onboarding Mode)"
+    whatsapp_group_jid: "${JID_ONBOARDING_EXAMPLE}"
+    status: "onboarding"
+    specialist_profile: "profiles/onboarding-gate"
+    aliases: []
+    memory_namespace: "mem_onboarding_none"
+    workspace_root: "workspaces/onboarding_none"
+    allowed_target_departments: []
+    approval_policy: "onboarding_owner_only"
     max_handoff_depth: 0
