@@ -1,0 +1,13 @@
+diff --git a/scripts/whatsapp-bridge/package.json b/scripts/whatsapp-bridge/package.json
+index 92670ad8..c75397af 100644
+--- a/scripts/whatsapp-bridge/package.json
++++ b/scripts/whatsapp-bridge/package.json
+@@ -8,7 +8,7 @@
+     "start": "node bridge.js"
+   },
+   "dependencies": {
+-    "@whiskeysockets/baileys": "7.0.0-rc13",
++    "@whiskeysockets/baileys": "7.0.1",
+     "express": "^4.21.0",
+     "pino": "^9.0.0",
+     "playwright-core": "1.65.0",

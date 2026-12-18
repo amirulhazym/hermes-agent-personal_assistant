@@ -1,0 +1,220 @@
+diff --git a/scripts/whatsapp-bridge/bridge.js b/scripts/whatsapp-bridge/bridge.js
+index a7413dfe..0ffbab3c 100644
+--- a/scripts/whatsapp-bridge/bridge.js
++++ b/scripts/whatsapp-bridge/bridge.js
+@@ -19,12 +19,12 @@
+  *   node bridge.js --port 3000 --session ~/.hermes/whatsapp/session
+  */
+ 
+-import { makeWASocket, useMultiFileAuthState, DisconnectReason, DEFAULT_CONNECTION_CONFIG, fetchLatestBaileysVersion, fetchLatestWaWebVersion, downloadMediaMessage, getAggregateVotesInPollMessage, decryptPollVote, getKeyAuthor, jidNormalizedUser } from '@whiskeysockets/baileys';
++import { makeWASocket, useMultiFileAuthState, DisconnectReason, DEFAULT_CONNECTION_CONFIG, fetchLatestBaileysVersion, fetchLatestWaWebVersion, downloadMediaMessage, getAggregateVotesInPollMessage, decryptPollVote, getKeyAuthor, jidNormalizedUser, Browsers } from '@whiskeysockets/baileys';
+ import express from 'express';
+ import { Boom } from '@hapi/boom';
+ import pino from 'pino';
+ import path from 'path';
+-import { mkdirSync, readFileSync, existsSync, readdirSync, unlinkSync } from 'fs';
++import { mkdirSync, readFileSync, writeFileSync, existsSync, readdirSync, unlinkSync } from 'fs';
+ import { fileURLToPath } from 'url';
+ import { randomBytes, createHash } from 'crypto';
+ import { execFileSync } from 'child_process';
+@@ -44,6 +44,7 @@ import {
+   createCloseBackoff,
+   createReconnectScheduler,
+   createVersionSelector,
++  createPersistentVersionPin,
+   installConsoleStamps,
+   pairCloseFailure,
+   buildLocationPayload,
+@@ -463,6 +464,15 @@ const selectWAVersion = createVersionSelector({
+   fetchers: [fetchLatestBaileysVersion, fetchLatestWaWebVersion],
+   fallback: DEFAULT_CONNECTION_CONFIG.version,
+ });
++const persistentWaVersion = createPersistentVersionPin({
++  filePath: path.join(SESSION_DIR, 'wa-version.json'),
++  fetchVersionFn: async () => (await selectWAVersion())?.version,
++  readFileSyncFn: readFileSync,
++  writeFileSyncFn: writeFileSync,
++  unlinkSyncFn: unlinkSync,
++  mkdirSyncFn: mkdirSync,
++  dirNameFn: path.dirname,
++});
+ const closeBackoff = createCloseBackoff();
+ // What the current socket presented, for close messages and /health.
+ let waVersion = { version: null, source: 'not connected yet' };
+@@ -481,7 +491,12 @@ async function confirmPasskeyCode(code, signal) {
+ 
+ async function startSocket() {
+   const { state, saveCreds } = await useMultiFileAuthState(SESSION_DIR);
+-  waVersion = await selectWAVersion();
++  if (WA_VERSION_OVERRIDE) {
++    waVersion = await selectWAVersion();
++  } else {
++    const pinned = await persistentWaVersion();
++    waVersion = pinned ? { version: pinned, source: 'persisted session pin' } : await selectWAVersion();
++  }
+   const { version } = waVersion;
+   if (!PAIR_JSON) console.log(`Connecting with ${describeWaVersion()}.`);
+ 
+@@ -490,7 +505,8 @@ async function startSocket() {
+     auth: state,
+     logger,
+     printQRInTerminal: false,
+-    browser: ['Hermes Agent', 'Chrome', '120.0'],
++    browser: Browsers.ubuntu('Chrome'),
++    keepAliveIntervalMs: 25000,
+     syncFullHistory: false,
+     markOnlineOnConnect: false,
+     // Successes are counted where libsignal decrypts, not from upserts (Baileys also upserts local notices).
+@@ -568,7 +584,8 @@ async function startSocket() {
+           if (reason === 515) {
+             console.log('↻ WhatsApp requested restart (code 515). Reconnecting...');
+           } else if (reason === 405) {
+-            // A refused build, not a logout: the session stays as it is.
++            // A refused build, not a logout: clear persisted WA Web pin and keep session.
++            if (!WA_VERSION_OVERRIDE) persistentWaVersion.clear('405');
+             console.log(`⚠️  WhatsApp refused ${describeWaVersion()} (405, ${refused} in a row). `
+               + `Reconnecting in ${Math.round(delayMs / 1000)}s...`);
+             if (hint) {
+diff --git a/scripts/whatsapp-bridge/bridge.reconnect.test.mjs b/scripts/whatsapp-bridge/bridge.reconnect.test.mjs
+index 65295bfc..4b782943 100644
+--- a/scripts/whatsapp-bridge/bridge.reconnect.test.mjs
++++ b/scripts/whatsapp-bridge/bridge.reconnect.test.mjs
+@@ -20,6 +20,7 @@ import {
+   createReconnectScheduler,
+   createVersionResolver,
+   createVersionSelector,
++  createPersistentVersionPin,
+   pairCloseFailure,
+   parseWaVersionOverride,
+ } from './bridge_helpers.js';
+@@ -269,4 +270,31 @@ const tick = () => new Promise(resolve => setImmediate(resolve));
+   assert.equal(backoff.onClose(515).delayMs, 1000);
+ }
+ 
++
++// -- createPersistentVersionPin (rebased for v1.0.7) --
++{
++  const files = new Map();
++  let fetches = 0;
++  const makePin = (nextVersion) => createPersistentVersionPin({
++    filePath: '/mem/session/wa-version.json',
++    fetchVersionFn: async () => { fetches += 1; return nextVersion; },
++    readFileSyncFn: (p) => { if (!files.has(p)) throw new Error('ENOENT'); return files.get(p); },
++    writeFileSyncFn: (p, data) => files.set(p, data),
++    unlinkSyncFn: (p) => files.delete(p),
++    mkdirSyncFn: () => {},
++    dirNameFn: () => '/mem/session',
++    log: () => {},
++  });
++  const pin1 = makePin([2, 3000, 1057137051]);
++  assert.deepEqual(await pin1(), [2, 3000, 1057137051]);
++  assert.equal(fetches, 1);
++  const pin2 = makePin([2, 3000, 1057592915]);
++  assert.deepEqual(await pin2(), [2, 3000, 1057137051]);
++  assert.equal(fetches, 1);
++  pin2.clear('405');
++  assert.equal(files.has('/mem/session/wa-version.json'), false);
++  assert.deepEqual(await pin2(), [2, 3000, 1057592915]);
++  assert.equal(fetches, 2);
++}
++
+ console.log('bridge.reconnect.test.mjs: all assertions passed');
+diff --git a/scripts/whatsapp-bridge/bridge_helpers.js b/scripts/whatsapp-bridge/bridge_helpers.js
+index 1d0d70ff..75f63851 100644
+--- a/scripts/whatsapp-bridge/bridge_helpers.js
++++ b/scripts/whatsapp-bridge/bridge_helpers.js
+@@ -927,3 +927,94 @@ export function installConsoleStamps(target = console) {
+ export function writeJsonLine(payload, stream = process.stdout) {
+   stream.write(`${JSON.stringify(payload)}\n`);
+ }
++
++
++/**
++ * Disk-backed WA Web version pin (hardening 2026-12-06, rebased for v1.0.7).
++ *
++ * Persists the pinned WA Web client_revision inside SESSION_DIR/wa-version.json
++ * across gateway restarts to prevent 401 conflict: device_removed, clearing and
++ * refreshing only on explicit 405 refusal or a fresh session directory.
++ */
++export function createPersistentVersionPin({
++  filePath,
++  fetchVersionFn,
++  readFileSyncFn,
++  writeFileSyncFn,
++  unlinkSyncFn,
++  mkdirSyncFn,
++  dirNameFn,
++  log = console.log,
++}) {
++  let memoryVersion = null;
++
++  function isValidVersion(v) {
++    return (
++      Array.isArray(v) &&
++      v.length === 3 &&
++      v.every((n) => Number.isInteger(n) && n >= 0)
++    );
++  }
++
++  function loadFromDisk() {
++    if (!filePath || !readFileSyncFn) return null;
++    try {
++      const raw = readFileSyncFn(filePath, 'utf8');
++      const parsed = JSON.parse(raw);
++      const ver = Array.isArray(parsed) ? parsed : parsed?.version;
++      return isValidVersion(ver) ? ver : null;
++    } catch {
++      return null;
++    }
++  }
++
++  function saveToDisk(version) {
++    if (!filePath || !writeFileSyncFn || !isValidVersion(version)) return;
++    try {
++      if (mkdirSyncFn && dirNameFn) {
++        mkdirSyncFn(dirNameFn(filePath), { recursive: true });
++      }
++      writeFileSyncFn(
++        filePath,
++        JSON.stringify({ version, pinnedAt: new Date().toISOString() }, null, 2) + '\n',
++        'utf8',
++      );
++    } catch (err) {
++      log(`⚠️  Failed to persist WA Web version pin (${err?.message || err}).`);
++    }
++  }
++
++  async function resolve() {
++    if (isValidVersion(memoryVersion)) {
++      return memoryVersion;
++    }
++    const diskVersion = loadFromDisk();
++    if (diskVersion) {
++      memoryVersion = diskVersion;
++      log(`📌 Loaded persisted WA Web version for session: ${memoryVersion.join('.')}`);
++      return memoryVersion;
++    }
++    const fetched = await fetchVersionFn();
++    const ver = Array.isArray(fetched) ? fetched : fetched?.version;
++    if (isValidVersion(ver)) {
++      memoryVersion = ver;
++      saveToDisk(memoryVersion);
++      log(`📌 Pinning & persisting WA Web version for session: ${memoryVersion.join('.')}`);
++    }
++    return memoryVersion;
++  }
++
++  function clear(reason = '405') {
++    memoryVersion = null;
++    if (filePath && unlinkSyncFn) {
++      try {
++        unlinkSyncFn(filePath);
++      } catch {}
++    }
++    log(`↻ Cleared persisted WA Web version pin (reason: ${reason}).`);
++  }
++
++  resolve.clear = clear;
++  resolve.current = () => memoryVersion;
++  return resolve;
++}
