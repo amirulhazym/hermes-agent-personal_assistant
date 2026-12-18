@@ -38,6 +38,13 @@ TEST_ENV = {
     "JID_ACCOUNT": "synthetic-group-account-001",
     "JID_HERMES_SYSTEM": "synthetic-group-system-002",
     "JID_SANDBOX": "synthetic-group-sandbox-999",
+    "JID_CORE_PM": "dm-core-pm-test",
+    "JID_RND_AI": "group-rnd-test",
+    "JID_DESIGNER": "group-designer-test",
+    "JID_HEALTH_MED": "group-health-test",
+    "JID_DEV_ISSUES": "group-dev-test",
+    "JID_RESEARCHER": "group-researcher-test",
+    "JID_ONBOARDING_EXAMPLE": "group-onboarding-test",
 }
 
 
@@ -57,7 +64,7 @@ def broker(registry: DepartmentRegistry, tmp_path: Path) -> HandoffBroker:
 def test_loads_example_yaml_and_computes_version_fingerprint(registry: DepartmentRegistry):
     assert registry.schema_version == "1.0"
     assert len(registry.config_sha256) == 64
-    assert set(registry.active_department_ids) == {"account_finance", "hermes_system"}
+    assert {"account_finance", "hermes_system", "core_pm", "rnd_ai", "frontend_designer", "health_med", "dev_issues", "researcher"}.issubset(set(registry.active_department_ids))
 
 
 def test_resolve_mapped_group_jid_to_department_context(registry: DepartmentRegistry):
