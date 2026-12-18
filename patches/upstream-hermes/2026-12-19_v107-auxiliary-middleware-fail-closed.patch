@@ -1,0 +1,20 @@
+diff --git a/agent/auxiliary_client.py b/agent/auxiliary_client.py
+index 86c0357b..8ddfcb34 100644
+--- a/agent/auxiliary_client.py
++++ b/agent/auxiliary_client.py
+@@ -2582,8 +2582,13 @@ def _relay_sync_completion(
+     task = relay_context.get("task")
+     relay_context["stream_provider"] = provider or relay_context.get("provider")
+     judged: list[_ClassifiedAttempt] = []
+-    callback = _provider_callback(
+-        create or (lambda request: _create_with_progress(client, request, task, provider=provider or "")), judged)
++    _base_create = create or (lambda request: _create_with_progress(client, request, task, provider=provider or ""))
++
++    def _do_create(req: dict[str, Any]) -> Any:
++        from hermes_cli.middleware import run_llm_execution_middleware
++        return run_llm_execution_middleware(req, _base_create, provider=provider)
++
++    callback = _provider_callback(_do_create, judged)
+     route = _relay_auxiliary_metadata(provider=provider, api_mode=api_mode)
+     # Isolate only the provider callback so the owning thread can unwind its lease/DB
+     # transaction on hard cancel without touching the shared client.

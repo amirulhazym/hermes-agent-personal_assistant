@@ -1,0 +1,13 @@
+diff --git a/hermes_cli/goals/manager.py b/hermes_cli/goals/manager.py
+index dfceffa6..85534628 100644
+--- a/hermes_cli/goals/manager.py
++++ b/hermes_cli/goals/manager.py
+@@ -1309,6 +1309,8 @@ class GoalManager:
+             self._state.max_turns = int(max_turns)
+         self._state.status = "active"
+         self._state.paused_reason = None
++        self._state.consecutive_transport_failures = 0
++        self._state.consecutive_parse_failures = 0
+         self._state.clear_wait()   # resuming starts fresh
+         self._state.blocker_checks, self._state.next_blocker_check_at = 0, 0.0
+         self._state.blocker_verify_pending = False

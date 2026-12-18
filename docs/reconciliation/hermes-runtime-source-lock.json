@@ -1,100 +1,37 @@
 {
   "schema_version": 1,
   "authority": "hermes-runtime-reconstruction",
-  "authority_rule": "Only the official Hermes v0.21.0 live-common base plus this active runtime patch series may produce the model-refresh release candidate. Superseded and historical overlays remain source-only provenance and are not deployment inputs.",
+  "authority_rule": "Only the official Hermes v1.0.7 live-common base (364f6582025d) plus this active 4-patch runtime series may produce the live runtime. Superseded v0.21.0 overlays remain source-only provenance and are not deployment inputs.",
   "official_repository": "https://github.com/NousResearch/hermes-agent.git",
-  "official_base_sha": "29112bef099274229cadff79cdff7bf7b99c4b77",
+  "official_base_sha": "364f6582025d4c9c85690e1030924699f175b02d",
   "patch_series": [
     {
       "order": 1,
-      "id": "live-runtime-auxiliary-middleware-route",
-      "path": "patches/upstream-hermes/2026-08-28_live-auxiliary-middleware-route.patch",
-      "sha256": "e6f42cfc76ecf9b8c9c75a665ebe79b7ffc16f708056de3646cef6936b785f41",
-      "description": "Existing SSOT overlay: route auxiliary sync completions through llm_execution middleware."
+      "id": "v107-auxiliary-middleware-fail-closed",
+      "path": "patches/upstream-hermes/2026-12-19_v107-auxiliary-middleware-fail-closed.patch",
+      "sha256": "790e2a20f23ce46c7382d17cf8d1a2b6d5867df4a04e5214ee54f6464ad46703",
+      "description": "Route auxiliary sync completions through run_llm_execution_middleware fail-closed for antigravity vision/compression."
     },
     {
       "order": 2,
-      "id": "live-runtime-goal-resume-counter-reset",
-      "path": "patches/upstream-hermes/2026-08-28_live-goal-resume-counter-reset.patch",
-      "sha256": "52b0827a7c04fa4e2a7e8247597465af6f2666bc61d437eab78c46bde8981e96",
-      "description": "Existing SSOT overlay: reset goal transport/parse failure counters on resume."
+      "id": "v107-goal-resume-counter-reset",
+      "path": "patches/upstream-hermes/2026-12-19_v107-goal-resume-counter-reset.patch",
+      "sha256": "2ba1b7580139e6a30ff36b6bb235adb18f50fca4534fbc2571c8b68e9ee1f8a6",
+      "description": "Reset consecutive_transport_failures and consecutive_parse_failures on GoalManager.resume()."
     },
     {
       "order": 3,
-      "id": "candidate-runtime-harden-auxiliary-middleware-fail-closed",
-      "path": "patches/upstream-hermes/2026-08-28_harden-auxiliary-middleware-fail-closed.patch",
-      "sha256": "afa7cfdfc0c73b179543336496097e3193d2e8b3203031dfd9a29aed9d075eb3",
-      "description": "Existing candidate hardening overlay: fail closed when auxiliary execution middleware raises."
+      "id": "v107-whatsapp-bridge-baileys-701",
+      "path": "patches/upstream-hermes/2026-12-19_v107-whatsapp-bridge-baileys-701.patch",
+      "sha256": "de5a566f6d0752961ead4bc48482cab9a18229dc1b0a49283a502fdbbc7f0fda",
+      "description": "Pin @whiskeysockets/baileys from 7.0.0-rc13 to stable 7.0.1 in scripts/whatsapp-bridge/package.json."
     },
     {
       "order": 4,
-      "id": "candidate-runtime-bounded-main-turn-auto-continue-v021",
-      "path": "patches/upstream-hermes/2026-09-24_bounded-main-turn-auto-continue-v021.patch",
-      "sha256": "d034d3ef302d870e24be933b3fe27300d727da506763d9b0644f5a01ab362699",
-      "description": "v0.21-compatible rebase of the existing bounded progress-aware main-turn auto-continue overlay."
-    },
-    {
-      "order": 5,
-      "id": "candidate-runtime-profile-routing-fail-closed",
-      "path": "patches/upstream-hermes/2026-09-11_profile-routing-fail-closed.patch",
-      "sha256": "d9990d2e55bbb7553e6f6563e55a8afb65f805b8078208d9007997d67695234e",
-      "description": "Existing profile-routing safety overlay: reject explicit missing or unserved profiles before provider resolution."
-    },
-    {
-      "order": 6,
-      "id": "candidate-runtime-model-provider-refresh-v021-20260924",
-      "path": "patches/upstream-hermes/2026-09-24_model_provider_refresh_v021.patch",
-      "sha256": "a8b114de926d7b948eb9b5de6238e3c0fab23e490288c8df1767993ce49d111a",
-      "description": "Consolidated v0.21 model-provider refresh: Codex GPT-6 fallback, DeepSeek V4.1, OpenCode Zen free-only fail-closed, and shared Telegram/WhatsApp catalog parity."
-    },
-    {
-      "order": 7,
-      "id": "candidate-runtime-opencode-free-compression-recovery-20260927",
-      "path": "patches/upstream-hermes/2026-09-27_opencode_free_compression_recovery.patch",
-      "sha256": "e6f813333d6054b0255c0425efeaefb4d23e342baa81e79aedca92534e9c4e5c",
-      "description": "Fail closed external Hermes chat routing for opencode-free and add focused regression coverage for the restored Antigravity auxiliary middleware path."
-    },
-    {
-      "order": 8,
-      "id": "candidate-runtime-gateway-startup-integrity-b1-20261014",
-      "path": "patches/upstream-hermes/2026-10-14_gateway-startup-integrity-b1.patch",
-      "sha256": "4ce08d3a83e1309c6ef2ac258ca9bcf25e1e82222caaa9ba6f96775b83502ebd",
-      "description": "B1: durable incident-bound deferred SQLite integrity status without gateway startup scan, plus focused regression tests"
-    },
-    {
-      "order": 9,
-      "id": "candidate-runtime-dedupe-configured-provider-matches-20261130",
-      "path": "patches/upstream-hermes/2026-11-30_dedupe_configured_provider_matches.patch",
-      "sha256": "02c62d99787d32c06dcdb94bf3ca5ab23627cbbcfa2f2545f12fa2e84f8c464d",
-      "description": "Skip compatibility custom_providers mirror when provider_key already matched in user_providers during /model resolution."
-    },
-    {
-      "order": 10,
-      "id": "candidate-runtime-whatsapp-bridge-live-wa-version-and-keepalive-20261201",
-      "path": "patches/upstream-hermes/2026-12-01_whatsapp-bridge-live-wa-version-and-keepalive.patch",
-      "sha256": "470396621605c32386f42bb8d1eac92ed9befaf0860eab3b9df6c6a3a636080e",
-      "description": "Use live fetchLatestWaWebVersion with isLatest guard, Browsers.ubuntu(Chrome) identity, keepAliveIntervalMs=25000, graceful SIGTERM/SIGINT shutdown, and reconnect unit test."
-    },
-    {
-      "order": 11,
-      "id": "candidate-runtime-whatsapp-bridge-reconnect-single-flight-and-version-pin-20261202",
-      "path": "patches/upstream-hermes/2026-12-02_whatsapp-bridge-reconnect-single-flight-and-version-pin.patch",
-      "sha256": "09352931b172959d281753b1be44e4cfd697e1c76c1fea74e3f5dcc9b6d7002a",
-      "description": "Single-flight reconnect mutex with capped exponential backoff/jitter, old-socket teardown with generation guard, and process-lifetime WA Web version pin refreshed only on 405."
-    },
-    {
-      "order": 12,
-      "id": "candidate-runtime-whatsapp-bridge-baileys-701-20261204",
-      "path": "patches/upstream-hermes/2026-12-04_whatsapp-bridge-baileys-701.patch",
-      "sha256": "4fdf9af63ad0013ba917b0023c9144b1fea62451e026a1f7ef43d1cdf0fbfde5",
-      "description": "Pin @whiskeysockets/baileys from 7.0.0-rc13 to stable 7.0.1 in scripts/whatsapp-bridge/package.json and package-lock.json."
-    },
-    {
-      "order": 13,
-      "id": "candidate-runtime-whatsapp-bridge-persist-wa-version-on-disk-20261206",
-      "path": "patches/upstream-hermes/2026-12-06_whatsapp-bridge-persist-wa-version-on-disk.patch",
-      "sha256": "9e30c0b0898ea9a37049d1330c12b3b21b5e8098df500879aa748da7720dfdd0",
-      "description": "Persist pinned WA Web version to SESSION_DIR/wa-version.json across gateway restarts; clear and refresh only on 405 or fresh session directory."
+      "id": "v107-whatsapp-bridge-keepalive-and-persist-pin",
+      "path": "patches/upstream-hermes/2026-12-19_v107-whatsapp-bridge-keepalive-and-persist-pin.patch",
+      "sha256": "119a0aa31b709b7b2873ee9d160dc46dee94f25a5b3404dcd7c188dfba413887",
+      "description": "Use Browsers.ubuntu('Chrome'), keepAliveIntervalMs=25000, and persist WA Web version pin in SESSION_DIR/wa-version.json across restarts (cleared only on 405)."
     }
   ],
   "runtime_tree_manifest": "docs/reconciliation/hermes-runtime-tree-manifest.json",
@@ -124,8 +61,8 @@
       "reason": "Legacy application-repository copy retained for historical/application tests; it is not a Hermes runtime deployment input."
     }
   ],
-  "live_common_base_sha": "29112bef099274229cadff79cdff7bf7b99c4b77",
-  "live_runtime_head_sha": "29112bef099274229cadff79cdff7bf7b99c4b77",
+  "live_common_base_sha": "364f6582025d4c9c85690e1030924699f175b02d",
+  "live_runtime_head_sha": "364f6582025d4c9c85690e1030924699f175b02d",
   "official_upstream_head_at_capture": "81279c527954fb723b75d214d719f2728f0d2995",
   "historical_source_only_overlays": [
     {
@@ -177,6 +114,71 @@
       "path": "patches/upstream-hermes/2026-09-24_live_model_surface_reconciliation.patch",
       "id": "superseded-stale-base-live-model-surface-reconciliation",
       "reason": "pre-release bridge built on the stale a961 base; superseded after identifying official v0.21.0 as the exact live-common base"
+    },
+    {
+      "path": "patches/upstream-hermes/2026-08-28_live-auxiliary-middleware-route.patch",
+      "id": "live-runtime-auxiliary-middleware-route",
+      "reason": "superseded by official Hermes v1.0.7 (364f6582025d) upgrade on 2026-12-19; retained as source provenance only"
+    },
+    {
+      "path": "patches/upstream-hermes/2026-08-28_live-goal-resume-counter-reset.patch",
+      "id": "live-runtime-goal-resume-counter-reset",
+      "reason": "superseded by official Hermes v1.0.7 (364f6582025d) upgrade on 2026-12-19; retained as source provenance only"
+    },
+    {
+      "path": "patches/upstream-hermes/2026-08-28_harden-auxiliary-middleware-fail-closed.patch",
+      "id": "candidate-runtime-harden-auxiliary-middleware-fail-closed",
+      "reason": "superseded by official Hermes v1.0.7 (364f6582025d) upgrade on 2026-12-19; retained as source provenance only"
+    },
+    {
+      "path": "patches/upstream-hermes/2026-09-24_bounded-main-turn-auto-continue-v021.patch",
+      "id": "candidate-runtime-bounded-main-turn-auto-continue-v021",
+      "reason": "superseded by official Hermes v1.0.7 (364f6582025d) upgrade on 2026-12-19; retained as source provenance only"
+    },
+    {
+      "path": "patches/upstream-hermes/2026-09-11_profile-routing-fail-closed.patch",
+      "id": "candidate-runtime-profile-routing-fail-closed",
+      "reason": "superseded by official Hermes v1.0.7 (364f6582025d) upgrade on 2026-12-19; retained as source provenance only"
+    },
+    {
+      "path": "patches/upstream-hermes/2026-09-24_model_provider_refresh_v021.patch",
+      "id": "candidate-runtime-model-provider-refresh-v021-20260924",
+      "reason": "superseded by official Hermes v1.0.7 (364f6582025d) upgrade on 2026-12-19; retained as source provenance only"
+    },
+    {
+      "path": "patches/upstream-hermes/2026-09-27_opencode_free_compression_recovery.patch",
+      "id": "candidate-runtime-opencode-free-compression-recovery-20260927",
+      "reason": "superseded by official Hermes v1.0.7 (364f6582025d) upgrade on 2026-12-19; retained as source provenance only"
+    },
+    {
+      "path": "patches/upstream-hermes/2026-10-14_gateway-startup-integrity-b1.patch",
+      "id": "candidate-runtime-gateway-startup-integrity-b1-20261014",
+      "reason": "superseded by official Hermes v1.0.7 (364f6582025d) upgrade on 2026-12-19; retained as source provenance only"
+    },
+    {
+      "path": "patches/upstream-hermes/2026-11-30_dedupe_configured_provider_matches.patch",
+      "id": "candidate-runtime-dedupe-configured-provider-matches-20261130",
+      "reason": "superseded by official Hermes v1.0.7 (364f6582025d) upgrade on 2026-12-19; retained as source provenance only"
+    },
+    {
+      "path": "patches/upstream-hermes/2026-12-01_whatsapp-bridge-live-wa-version-and-keepalive.patch",
+      "id": "candidate-runtime-whatsapp-bridge-live-wa-version-and-keepalive-20261201",
+      "reason": "superseded by official Hermes v1.0.7 (364f6582025d) upgrade on 2026-12-19; retained as source provenance only"
+    },
+    {
+      "path": "patches/upstream-hermes/2026-12-02_whatsapp-bridge-reconnect-single-flight-and-version-pin.patch",
+      "id": "candidate-runtime-whatsapp-bridge-reconnect-single-flight-and-version-pin-20261202",
+      "reason": "superseded by official Hermes v1.0.7 (364f6582025d) upgrade on 2026-12-19; retained as source provenance only"
+    },
+    {
+      "path": "patches/upstream-hermes/2026-12-04_whatsapp-bridge-baileys-701.patch",
+      "id": "candidate-runtime-whatsapp-bridge-baileys-701-20261204",
+      "reason": "superseded by official Hermes v1.0.7 (364f6582025d) upgrade on 2026-12-19; retained as source provenance only"
+    },
+    {
+      "path": "patches/upstream-hermes/2026-12-06_whatsapp-bridge-persist-wa-version-on-disk.patch",
+      "id": "candidate-runtime-whatsapp-bridge-persist-wa-version-on-disk-20261206",
+      "reason": "superseded by official Hermes v1.0.7 (364f6582025d) upgrade on 2026-12-19; retained as source provenance only"
     }
   ]
 }
