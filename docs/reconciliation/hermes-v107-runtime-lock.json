@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "authority": "hermes-v107-live-runtime",
+  "upgraded_at": "2026-12-19T03:40:00+08:00",
+  "official_repository": "https://github.com/NousResearch/hermes-agent.git",
+  "official_release_tag": "v1.0.7",
+  "official_base_sha": "364f6582025d4c9c85690e1030924699f175b02d",
+  "runtime_destination_root": "/home/ubuntu/.hermes/hermes-agent",
+  "python_version": "3.14.9",
+  "webapp_port": 9120,
+  "patch_series": [
+    {
+      "order": 1,
+      "id": "v107-auxiliary-middleware-fail-closed",
+      "path": "patches/upstream-hermes/2026-12-19_v107-auxiliary-middleware-fail-closed.patch",
+      "sha256": "790e2a20f23ce46c7382d17cf8d1a2b6d5867df4a04e5214ee54f6464ad46703",
+      "description": "Route auxiliary sync completions through run_llm_execution_middleware fail-closed for antigravity vision/compression."
+    },
+    {
+      "order": 2,
+      "id": "v107-goal-resume-counter-reset",
+      "path": "patches/upstream-hermes/2026-12-19_v107-goal-resume-counter-reset.patch",
+      "sha256": "2ba1b7580139e6a30ff36b6bb235adb18f50fca4534fbc2571c8b68e9ee1f8a6",
+      "description": "Reset consecutive_transport_failures and consecutive_parse_failures on GoalManager.resume()."
+    },
+    {
+      "order": 3,
+      "id": "v107-whatsapp-bridge-baileys-701",
+      "path": "patches/upstream-hermes/2026-12-19_v107-whatsapp-bridge-baileys-701.patch",
+      "sha256": "de5a566f6d0752961ead4bc48482cab9a18229dc1b0a49283a502fdbbc7f0fda",
+      "description": "Pin @whiskeysockets/baileys from 7.0.0-rc13 to stable 7.0.1 in scripts/whatsapp-bridge/package.json."
+    },
+    {
+      "order": 4,
+      "id": "v107-whatsapp-bridge-keepalive-and-persist-pin",
+      "path": "patches/upstream-hermes/2026-12-19_v107-whatsapp-bridge-keepalive-and-persist-pin.patch",
+      "sha256": "119a0aa31b709b7b2873ee9d160dc46dee94f25a5b3404dcd7c188dfba413887",
+      "description": "Use Browsers.ubuntu('Chrome'), keepAliveIntervalMs=25000, and persist WA Web version pin in SESSION_DIR/wa-version.json across restarts (cleared only on 405)."
+    }
+  ],
+  "superseded_v021_overlays_count": 8
+}
