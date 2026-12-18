@@ -988,6 +988,7 @@ def _inspect_git(repo: Path, now: datetime, home: Path | None = None) -> dict[st
         "branches": {"merged": [], "stale": [], "retained": [], "active": []},
         "sync_state": {},
         "daily_delta": {"commits": []},
+        "holds": [],
         "errors": [],
     }
     if not repo.is_dir():
