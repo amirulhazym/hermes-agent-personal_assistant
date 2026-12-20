@@ -25,13 +25,26 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 # ── Cron schedule detection (croniter from Hermes venv) ──────────────────────
+def _discover_venv_site_packages(home=None):
+    """Return Hermes venv site-packages paths across any Python minor version."""
+    base_home = Path(home) if home is not None else Path.home()
+    lib_dir = base_home / ".hermes/hermes-agent/venv/lib"
+    if not lib_dir.exists():
+        return []
+    candidates = sorted(
+        (d / "site-packages" for d in lib_dir.glob("python*") if (d / "site-packages").is_dir()),
+        reverse=True,
+    )
+    return candidates
+
+
 _CRONITER_AVAILABLE = False
 _croniter = None
 try:
-    VENV_SITE = Path.home() / ".hermes/hermes-agent/venv/lib/python3.11/site-packages"
-    if VENV_SITE.exists():
-        import sys as _sys
-        _sys.path.insert(0, str(VENV_SITE))
+    for _site in _discover_venv_site_packages():
+        _site_str = str(_site)
+        if _site_str not in sys.path:
+            sys.path.insert(0, _site_str)
     from croniter import croniter as _croniter
     _CRONITER_AVAILABLE = True
 except ImportError:
@@ -226,12 +239,37 @@ def _log(message):
         pass
 
 
+def _read_bridge_token():
+    """Read per-session WhatsApp bridge bearer token written by Hermes v1.0.7+."""
+    for rel in (
+        "whatsapp/session/.bridge-token",
+        "platforms/whatsapp/session/.bridge-token",
+    ):
+        token_path = HERMES_HOME / rel
+        try:
+            if token_path.is_file():
+                token = token_path.read_text(encoding="utf-8").strip()
+                if token:
+                    return token
+        except OSError:
+            continue
+    return None
+
+
+def _bridge_headers(extra=None):
+    headers = dict(extra or {})
+    token = _read_bridge_token()
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    return headers
+
+
 def send_whatsapp(message):
     payload = json.dumps({"chatId": WHATSAPP_CHAT_ID, "message": message}).encode()
     req = urllib.request.Request(
         f"{WHATSAPP_BRIDGE}/send",
         data=payload,
-        headers={"Content-Type": "application/json"},
+        headers=_bridge_headers({"Content-Type": "application/json"}),
         method="POST",
     )
     try:
@@ -297,7 +335,11 @@ def check_gateway(retries=3, delay_sec=5):
     last_err = "Bridge status: unknown"
     for attempt in range(retries):
         try:
-            req = urllib.request.Request(f"{WHATSAPP_BRIDGE}/health", method="GET")
+            req = urllib.request.Request(
+                f"{WHATSAPP_BRIDGE}/health",
+                headers=_bridge_headers(),
+                method="GET",
+            )
             with urllib.request.urlopen(req, timeout=10) as resp:
                 data = json.loads(resp.read())
                 if data.get("status") == "connected":
