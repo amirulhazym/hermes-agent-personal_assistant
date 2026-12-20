@@ -1,0 +1,6 @@
+manifest_version: 1
+name: department-router
+version: 1.0.0
+kind: standalone
+description: "Fail-closed pre_gateway_dispatch WhatsApp group router backed by router.registry.DepartmentRegistry."
+author: amirulhazym

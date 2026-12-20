@@ -126,7 +126,7 @@
       "destination": null,
       "kind": "source-only",
       "source": "README.md",
-      "source_sha256": "e1740bb106769e681dfcf88be55d94deb12c61c87ba5acbf5fde927640f13afe"
+      "source_sha256": "7f36214f45ab8a6a0ef3b5bc3250ac85b77542b55e1b574a2ed4d3c85f90657d"
     },
     {
       "destination": null,
@@ -924,7 +924,7 @@
       "destination": null,
       "kind": "source-only",
       "source": "scripts/health_check.py",
-      "source_sha256": "20a50cba92e1bf50df2da143212984303450fbf34b2c452a92be4f09a24c90be"
+      "source_sha256": "233855d46928a786f9305cf69beabf5fb2c559fc7816ddd5b759419bd267352f"
     },
     {
       "destination": null,

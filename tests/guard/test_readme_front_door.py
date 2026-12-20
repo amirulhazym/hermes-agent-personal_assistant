@@ -19,7 +19,7 @@ def test_readme_leads_with_agent_harness_framing_and_current_badges():
     text = README.read_text(encoding="utf-8")
     top = "\n".join(text.splitlines()[:40])
     assert "AI Agent Harness" in top
-    assert "v0.21.0" in top
+    assert "v1.0.7" in top
     assert "SQLite FTS5" in top
     assert "v0.17.0" not in top, "Stale v0.17.0 badge must be removed from README top"
     assert "AGENTS.md` v3" not in top, "Stale AGENTS.md v3 reference must be updated to v4"
