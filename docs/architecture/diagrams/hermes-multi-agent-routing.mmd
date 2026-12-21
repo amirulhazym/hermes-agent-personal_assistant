@@ -1,24 +1,24 @@
 sequenceDiagram
     autonumber
-    participant WA as WhatsApp Group (Baileys :3000)
-    participant DR as plugins/department-router (pre_gateway_dispatch)
-    participant REG as router/registry.py (departments.local.yaml)
-    participant MUX as v1.0.7 gateway.profile_routes
-    participant PROF as Isolated Profile (~/.hermes/profiles/<dept>)
-    participant HB as router/handoff.py (Next-Slice Tool Seam)
+    participant WA as WhatsApp Bridge (Port 3000)
+    participant DR as department-router Plugin
+    participant REG as router/registry.py
+    participant MUX as v1.0.7 Profile Multiplexer
+    participant PROF as Isolated Department Profile
+    participant HB as router/handoff.py (Next Slice)
 
-    WA->>DR: Inbound event (chat_id, chat_type=group)
-    DR->>REG: resolve_group_jid(chat_id) [mtime-cached]
-    alt Unknown / Sandbox / Onboarding / Missing Config
+    WA->>DR: Inbound group event (chat_id, chat_type)
+    DR->>REG: resolve_group_jid(chat_id) using mtime-cached config
+    alt Unknown, Sandbox, Onboarding, or Missing Config
         REG-->>DR: raise RoutingDeniedError(reason)
-        DR-->>WA: action=skip (log 10-char SHA-256 fingerprint only; 0 tokens)
+        DR-->>WA: action=skip (log 10-char SHA-256 fingerprint only, 0 LLM tokens)
     else Active Department
-        REG-->>DR: RoutingDecision(dept, profile, ns, reg_sha)
+        REG-->>DR: RoutingDecision(dept, profile, namespace, reg_sha)
         DR-->>MUX: action=allow
-        MUX->>PROF: Dispatch to isolated profile + SOUL.md + 28-cmd allowlist
-        Note over PROF: health_med enforces max_handoff_depth=0<br/>and runs health-default-bridge (mtime_ns reload)
+        MUX->>PROF: Dispatch to isolated profile with SOUL.md and 28-cmd allowlist
+        Note over PROF: health_med locks max_handoff_depth=0 and runs health-default-bridge (mtime_ns reload)
         opt Future Cross-Department Handoff (Unit-Tested Seam)
-            PROF->>HB: HandoffRequest(@target_alias, depth<=2, no raw JID)
+            PROF->>HB: HandoffRequest(target_alias, depth<=2, zero raw JIDs)
             HB-->>PROF: Atomic JSON ack or blocked_awaiting_owner_approval
         end
     end
