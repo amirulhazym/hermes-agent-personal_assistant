@@ -5,7 +5,7 @@
 
 set -euo pipefail
 
-VPS_HOST="ubuntu@119.28.119.151"
+VPS_HOST="${VPS_HOST:-hermes-vps}"
 VPS_HOME="/home/ubuntu/.hermes"
 LOCAL_MIRROR="$HOME/.hermes-mirror"
 

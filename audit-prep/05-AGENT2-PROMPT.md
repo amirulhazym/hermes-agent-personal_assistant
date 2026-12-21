@@ -243,7 +243,7 @@ VPS snapshot: `C:\Users\amiru\hermes-snapshot-20260707\`
 
 If you need live VPS access for verification, use:
 ```
-rsync -avz -e 'ssh -i /tmp/id_ed25519 -o StrictHostKeyChecking=accept-new' ubuntu@119.28.119.151:~/.hermes/ /mnt/c/Users/amiru/hermes-snapshot-20260707/
+rsync -avz -e 'ssh -i /tmp/id_ed25519 -o StrictHostKeyChecking=accept-new' ubuntu@<VPS_HOST>:~/.hermes/ /mnt/c/Users/amiru/hermes-snapshot-20260707/
 ```
 
 ---

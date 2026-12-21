@@ -2,7 +2,7 @@
 param(
   [ValidateSet('PushStatus', 'PullInbox', 'PushOutbox', 'SyncOnce', 'Loop')]
   [string]$Action = 'SyncOnce',
-  [string]$VpsHost = 'ubuntu@119.28.119.151',
+  [string]$VpsHost = 'hermes-vps',
   [string]$RemoteBridge = '/home/ubuntu/.hermes/web-operator/bridge',
   [string]$LocalBridge = '',
   [int]$Seconds = 0,

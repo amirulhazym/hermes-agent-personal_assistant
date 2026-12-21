@@ -1,6 +1,6 @@
 # Cloudflare Escalation Ladder — Live Test Transcripts
 **Date:** 2026-07-09  
-**VPS:** Tencent Lighthouse Singapore (119.28.119.151)  
+**VPS:** Tencent Lighthouse Singapore (<VPS_HOST>)
 **Target Sites:** github.com, bing.com, parfumo.net, shopee.com.my, google.com, fragrantica.com
 
 ---

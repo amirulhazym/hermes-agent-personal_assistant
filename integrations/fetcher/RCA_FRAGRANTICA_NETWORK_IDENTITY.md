@@ -8,7 +8,7 @@
 
 | Probe | Result | Source |
 |-------|--------|--------|
-| Outbound IP | 119.28.119.151 | api.ipify.org |
+| Outbound IP | <VPS_HOST> | api.ipify.org |
 | ASN | AS132203 Tencent Building, Singapore | ipinfo.io |
 | Cloudflare colo | SIN | cdn-cgi/trace |
 | TLS | TLSv1.3, http/2, **sni=plaintext** (no ECH) | cdn-cgi/trace |
@@ -33,7 +33,7 @@ Bot Management works by:
 
 ```
 [Layer 1: IP Identity]
-  119.28.119.151 / AS132203 Tencent / colo=SIN
+  <VPS_HOST> / AS132203 Tencent / colo=SIN
   → Datacenter ASN (not residential, not ISP, not mobile)
   → Cloudflare Bot Management flags datacenter IP as high-risk
   → IP reputation penalty applied to all requests from this IP

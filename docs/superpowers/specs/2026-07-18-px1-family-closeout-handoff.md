@@ -192,9 +192,9 @@ git -C "F:\AI Prep\OVIS\Hermes Agent\MJay" log --oneline -8
 # docs/superpowers/specs/2026-07-18-px1-family-closeout-handoff.md  (this file)
 
 # VPS smoke
-ssh ubuntu@119.28.119.151 'systemctl --user is-active hermes-gateway'
-ssh ubuntu@119.28.119.151 'grep -E "search_backend|extract_backend" ~/.hermes/config.yaml'
-ssh ubuntu@119.28.119.151 'ls ~/.hermes/skills/experts/ ~/.hermes/plugins/'
+ssh ubuntu@<VPS_HOST> 'systemctl --user is-active hermes-gateway'
+ssh ubuntu@<VPS_HOST> 'grep -E "search_backend|extract_backend" ~/.hermes/config.yaml'
+ssh ubuntu@<VPS_HOST> 'ls ~/.hermes/skills/experts/ ~/.hermes/plugins/'
 ```
 
 **Do not:** re-run PX-1 Fasa 0 install; re-open PX-1b 20/20 without failure evidence; touch med_*; invent PX-2 from this closeout.

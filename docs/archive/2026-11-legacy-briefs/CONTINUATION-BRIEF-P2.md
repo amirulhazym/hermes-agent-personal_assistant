@@ -52,13 +52,13 @@ now at P2 (Akurit-4 → Akurit-2 propagation).**
 
 ## 2. ENVIRONMENT
 
-- **VPS**: Tencent Lighthouse SG, `ubuntu@119.28.119.151`, home `/home/ubuntu`.
-  SSH: `ssh -o ConnectTimeout=10 ubuntu@119.28.119.151`.
+- **VPS**: Tencent Lighthouse SG, `ubuntu@<VPS_HOST>`, home `/home/ubuntu`.
+  SSH: `ssh -o ConnectTimeout=10 ubuntu@<VPS_HOST>`.
 - **Hermes install**: `~/.hermes/` (config, hooks, scripts, whatsapp/session).
   Agent code: `~/.hermes/hermes-agent/` (venv at `hermes-agent/venv/bin/hermes`).
 - **Gateway supervision**: `systemd --user` service `hermes-gateway.service`
   (enabled, `Restart=always`).
-  Restart: `ssh ubuntu@119.28.119.151 'systemctl --user restart hermes-gateway'`.
+  Restart: `ssh ubuntu@<VPS_HOST> 'systemctl --user restart hermes-gateway'`.
   Health check (cron `*/15`): `health_check.py` only ALERTS, does not restart.
 - **VPS timezone**: `Asia/Shanghai` (UTC+8) = MYT — time-based med logic works.
 - **Local workspace (this repo)**: `F:\AI Prep\OVIS\Hermes Agent\MJay` (git repo;
@@ -237,15 +237,15 @@ git -C "F:\AI Prep\OVIS\Hermes Agent\MJay" log --oneline -5
 # open: OVERHAUL-EXECUTION-PROMPT.md, CONTINUATION-BRIEF-P2.md
 
 # VPS orientation
-ssh ubuntu@119.28.119.151 'systemctl --user status hermes-gateway --no-pager | head -6'
-ssh ubuntu@119.28.119.151 'cat ~/.hermes/chain-state.json | head -20'
-ssh ubuntu@119.28.119.151 'ls -la ~/.hermes/scripts/med_chain/'            # EXPECT: exists (P1 built)
-ssh ubuntu@119.28.119.151 '~/.hermes/hermes-agent/venv/bin/python -m unittest discover -s /home/ubuntu/.hermes/scripts/med_chain/tests -p "test_*.py"'  # EXPECT: 21 passed
-ssh ubuntu@119.28.119.151 'ls -la ~/hermes-overhaul-backup/'
+ssh ubuntu@<VPS_HOST> 'systemctl --user status hermes-gateway --no-pager | head -6'
+ssh ubuntu@<VPS_HOST> 'cat ~/.hermes/chain-state.json | head -20'
+ssh ubuntu@<VPS_HOST> 'ls -la ~/.hermes/scripts/med_chain/'            # EXPECT: exists (P1 built)
+ssh ubuntu@<VPS_HOST> '~/.hermes/hermes-agent/venv/bin/python -m unittest discover -s /home/ubuntu/.hermes/scripts/med_chain/tests -p "test_*.py"'  # EXPECT: 21 passed
+ssh ubuntu@<VPS_HOST> 'ls -la ~/hermes-overhaul-backup/'
 
 # P2 targets (read-only first)
-ssh ubuntu@119.28.119.151 'cat ~/.hermes/med-schedule.json'
-ssh ubuntu@119.28.119.151 'grep -rlni "akurit" /home/ubuntu/.hermes --include=*.py --include=*.json --include=*.yaml --include=*.sh 2>/dev/null | grep -v /logs/ | grep -v backup-pre'
+ssh ubuntu@<VPS_HOST> 'cat ~/.hermes/med-schedule.json'
+ssh ubuntu@<VPS_HOST> 'grep -rlni "akurit" /home/ubuntu/.hermes --include=*.py --include=*.json --include=*.yaml --include=*.sh 2>/dev/null | grep -v /logs/ | grep -v backup-pre'
 ```
 
 ## 8. NEXT MOVES (after P2)

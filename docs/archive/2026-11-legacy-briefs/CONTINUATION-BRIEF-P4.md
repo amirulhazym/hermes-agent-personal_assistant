@@ -58,7 +58,7 @@ Handoff: **`CONTINUATION-BRIEF-PX1.md`**.
 
 ## 6. ENVIRONMENT (unchanged)
 
-- VPS: `ubuntu@119.28.119.151`  
+- VPS: `ubuntu@<VPS_HOST>`
 - Hermes: `~/.hermes/` · gateway `systemd --user hermes-gateway`  
 - Windows repo branch: `overhaul/exec` · VPS hermes git: `hermes-local`  
 - Backups: `~/hermes-overhaul-backup/`

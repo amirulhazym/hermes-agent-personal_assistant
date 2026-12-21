@@ -1,4 +1,6 @@
-# Bidirectional Sync Mechanism — Hermes Agent (MarryJane / MJ)
+> **Status: Historical WSL2-Era Mirror Reference.** Superseded by single-VPS SSOT governance ([`AGENTS.md`](../AGENTS.md) v4) and [`docs/git_workflow.md`](../docs/git_workflow.md). Preserved for lineage only.
+
+# Bidirectional Sync Mechanism: Hermes Agent (MarryJane / MJ)
 
 > Phase 3 deliverable. Scaffold for three-way sync: VPS ↔ Windows/WSL2 ↔ GitHub.
 > Jane (native VPS agent) = VERIFIER. OpenCode = EXECUTOR.
@@ -29,7 +31,7 @@ secrets, logs, sessions, and database caches.
 - `__pycache__/`, `venv/`, `node_modules/`
 - `cron/output/`, `cron/.tick.lock`, `cron/ticker_*`
 
-### Included in sync (VPS → WSL2 local mirror ONLY — never commit/push these)
+### Included in sync (VPS → WSL2 local mirror ONLY: never commit/push these)
 config.yaml, SOUL.md, memories/, scripts/, skills/, plugins/, hooks/, plans/,
 cron/jobs.json, med-schedule.json, med-status.json, chain-state.json,
 dexa_taper.json, med-supply.json, med-interactions.json, substitutions.json,
@@ -37,7 +39,7 @@ appointments.json
 
 > ⚠️ The `med-*.json` / `chain-state.json` / `channel_directory.json` files above are
 > HEALTH/PII data. They are mirrored locally for debugging only. They MUST NOT reach
-> GitHub — `.gitignore` now excludes them. The PC `~/hermes-mirror/` is NOT a git repo;
+> GitHub: `.gitignore` now excludes them. The PC `~/hermes-mirror/` is NOT a git repo;
 > never copy these into `MJay/`.
 
 ### Pull script: `sync/pull-vps-to-wsl2.sh`
@@ -55,7 +57,7 @@ rsync -avz --delete \
   --exclude='__pycache__/' --exclude='venv/' --exclude='node_modules/' \
   --exclude='cron/output/' --exclude='cron/.tick.lock' \
   --exclude='cron/ticker_heartbeat' --exclude='cron/ticker_last_success' \
-  ubuntu@119.28.119.151:~/.hermes/ \
+  ubuntu@<VPS_HOST>:~/.hermes/ \
   ~/.hermes-mirror/
 ```
 
@@ -69,7 +71,7 @@ User must approve before any automated deployment.
 OpenCode makes changes on local MJay repo → git commit to a temporary branch →
 push to GitHub → VPS pulls from GitHub. Or rsync specific files directly.
 
-### Git workflow (default path — owner-ratified)
+### Git workflow (default path: owner-ratified)
 ```bash
 # On Windows (OpenCode or manual):
 cd /mnt/f/AI\ Prep/OVIS/Hermes\ Agent/MJay/
@@ -86,17 +88,17 @@ git checkout main && git merge --ff-only temp/<purpose> && git push origin main
 ### Direct rsync (for urgent config/script changes)
 ```bash
 # From WSL2, push individual files:
-scp -i ~/.ssh/id_ed25519 ~/.hermes/config.yaml ubuntu@119.28.119.151:~/.hermes/
-scp -i ~/.ssh/id_ed25519 ~/.hermes/scripts/new_script.py ubuntu@119.28.119.151:~/.hermes/scripts/
+scp -i ~/.ssh/id_ed25519 ~/.hermes/config.yaml ubuntu@<VPS_HOST>:~/.hermes/
+scp -i ~/.ssh/id_ed25519 ~/.hermes/scripts/new_script.py ubuntu@<VPS_HOST>:~/.hermes/scripts/
 ```
 
 ## GitHub (source of truth)
 
 ### Branch strategy (owner-ratified workflow)
-- **`main`** — the SOLE permanent source branch. Source of truth for application code and docs.
-- **Temporary branches** — `rescue/*`, `integration/*`, `feat/*` — created only as safety/integration
+- **`main`**: the SOLE permanent source branch. Source of truth for application code and docs.
+- **Temporary branches**: `rescue/*`, `integration/*`, `feat/*`: created only as safety/integration
   tooling and automatically removed after their work is tested and promoted to `main`.
-- **Hermes works from clean source** — clean clone -> temporary branch -> tests -> `main`
+- **Hermes works from clean source**: clean clone -> temporary branch -> tests -> `main`
   -> explicit deploy -> live verification. No agent pushes directly to `main`.
 
 ### What goes to GitHub
@@ -107,7 +109,7 @@ scp -i ~/.ssh/id_ed25519 ~/.hermes/scripts/new_script.py ubuntu@119.28.119.151:~
 - integrations/, personas/, plugins/, config/
 
 ### What does NOT go to GitHub
-- VPS runtime state (med-*.json, chain-state.json, etc.) — PII/health data
+- VPS runtime state (med-*.json, chain-state.json, etc.): PII/health data
 - `.env` secrets
 - `platforms/` session data
 - `logs/`, `cache/`, `*.db*`

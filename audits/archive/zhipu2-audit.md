@@ -522,7 +522,7 @@ echo "/home/amirul/.hermes/scripts/send-med-followup.sh morning_1 15" | at 06:15
 ### H6. Memory system garbage collection — prevent GIGO degradation
 
 **What**: MEMORY.md is 2501 chars, USER.md is 1300 chars. ADVANCED-IDEAS #4 mentions "Memory Contradiction Detective" but it's not implemented. After 3-6 months of daily use, memory will accumulate:
-- Stale facts ("Amirul works at Maistorage" — but you change jobs)
+- Stale facts ("user works at Company X" - when jobs change)
 - Contradictions ("wakes at 5 AM" vs "not a morning person")
 - Low-value noise ("asked about weather on Tuesday")
 

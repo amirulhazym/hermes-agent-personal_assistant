@@ -192,8 +192,8 @@ PID 177  — cua-driver MCP subprocess
 ## 7. Security & Privacy
 
 ### Done
-- ✅ All drug names → generics in docs (Akurit-4 → Medication A, etc.)
-- ✅ All company names → generics in docs (Maistorage/Phison)
+- ✅ All drug names → generics in docs (specific medication names -> generic labels)
+- ✅ All company names -> generics in docs (target company names)
 - ✅ PII sanitized across all tracked files
 - ✅ Google Gemini fully removed
 - ✅ API keys stored in .env only (not tracked)

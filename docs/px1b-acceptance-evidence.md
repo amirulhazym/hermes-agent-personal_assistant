@@ -2,7 +2,7 @@
 
 > Date: 2026-07-17  
 > Branch: `overhaul/exec`  
-> Host: VPS `ubuntu@119.28.119.151` Hermes v0.17.0  
+> Host: VPS `ubuntu@<VPS_HOST>` Hermes v0.17.0
 > Suite artifact (VPS): `~/.hermes/web-operator/acceptance-latest.json`  
 > Manual live markers: `~/.hermes/web-operator/acceptance-manual.json`
 

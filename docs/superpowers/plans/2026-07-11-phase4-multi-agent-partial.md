@@ -40,9 +40,9 @@ config.yaml orchestrator flags, stdlib unittest for med regression, local git on
 - [ ] **Step 2:** Live inventory:
 
 ```bash
-ssh ubuntu@119.28.119.151 'grep -nE "orchestrat|max_spawn|max_concurrent|kanban|subagent" ~/.hermes/config.yaml | head -40'
-ssh ubuntu@119.28.119.151 'systemctl --user is-active hermes-gateway'
-ssh ubuntu@119.28.119.151 '~/.hermes/hermes-agent/venv/bin/python -m unittest discover -s ~/.hermes/scripts/med_chain/tests -p "test_*.py" 2>&1 | tail -5'
+ssh ubuntu@<VPS_HOST> 'grep -nE "orchestrat|max_spawn|max_concurrent|kanban|subagent" ~/.hermes/config.yaml | head -40'
+ssh ubuntu@<VPS_HOST> 'systemctl --user is-active hermes-gateway'
+ssh ubuntu@<VPS_HOST> '~/.hermes/hermes-agent/venv/bin/python -m unittest discover -s ~/.hermes/scripts/med_chain/tests -p "test_*.py" 2>&1 | tail -5'
 ```
 
 Expected: orchestrator_enabled true; gateway active; 21 tests OK (or note regression).
@@ -64,7 +64,7 @@ Expected: orchestrator_enabled true; gateway active; 21 tests OK (or note regres
 - [ ] **Step 1:** Backup:
 
 ```bash
-ssh ubuntu@119.28.119.151 'mkdir -p ~/hermes-overhaul-backup/pre-p4 && ls ~/hermes-overhaul-backup/pre-p4'
+ssh ubuntu@<VPS_HOST> 'mkdir -p ~/hermes-overhaul-backup/pre-p4 && ls ~/hermes-overhaul-backup/pre-p4'
 ```
 
 - [ ] **Step 2:** Write SKILL.md covering: architecture diagram (text), E1/E2/E3, D1–D3

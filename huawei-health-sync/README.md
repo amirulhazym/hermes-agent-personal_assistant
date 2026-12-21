@@ -1,6 +1,6 @@
 # Huawei Health Cloud Sync & Workout Reconstructor (Option A)
 
-Zero-cost, stdlib-only Python 3.11 ingestion pipeline that synchronizes daily biometric, sleep, heart-rate, body-weight, SpO2, and reconstructed indoor workout metrics from **Huawei Watch Fit 4 Pro** (`HarmonyOS 6.1.0.117`) into structured local JSON for **Hermes Agent**.
+Zero-cost, stdlib-only Python 3.11+ ingestion pipeline that synchronizes daily biometric, sleep, heart-rate, body-weight, SpO2, and reconstructed indoor workout metrics from **Huawei Watch Fit 4 Pro** (`HarmonyOS 6.1.0.117`) into structured local JSON for **Hermes Agent**.
 
 ---
 
@@ -30,7 +30,7 @@ Because Huawei's official enterprise Health Kit requires AppGallery business ver
 |   - sportdata-dra.things...       |
 |   - healthcommon-dra.things...    |
 +-----------------+-----------------+
-                  | Cron: 09:30 / 15:00 / 22:30 MYT
+                  | Cron: 09:30 / 15:00 / 23:50 MYT
                   v
 +-----------------------------------+       +----------------------------------+
 |   sync_huawei.py (Ubuntu VPS)     |------>| ~/secrets/huawei_tokens.json     |
@@ -138,7 +138,7 @@ python3 sync_huawei.py
 # 2. Historical single-day backfill (updates data/YYYY-MM-DD.json only; leaves latest.json untouched)
 python3 sync_huawei.py --date 20261114
 
-# 3. Re-finalize yesterday's record (captures late-night activity after the 22:30 MYT cron)
+# 3. Re-finalize yesterday's record (captures late-night activity after the 23:50 MYT cron)
 python3 sync_huawei.py --finalize-yesterday
 
 # 4. Attach an owner-confirmed sport label to a reconstructed workout block and re-sync
@@ -149,7 +149,7 @@ python3 schema_validator.py data/latest.json
 ```
 
 ### Automated Cron Schedule (`no_agent` Silent Contract)
-`huawei_health_sync.sh` runs via Hermes cron at **09:30**, **15:00**, and **22:30 MYT**:
+`huawei_health_sync.sh` runs via Hermes cron at **09:30**, **15:00**, and **23:50 MYT**:
 - **09:30 MYT:** Executes `--finalize-yesterday` first, then syncs today.
 - **Silent Normal Path:** Emits `0 bytes` stdout when `auth_state == "VALID"`, `is_stale == false`, and `RSS_KB <= 40000`.
 - **Alert-Only Path:** Emits a concise WhatsApp alert only on `auth_state == "EXPIRED"` (exit `2`), script failure (exit `3`), RSS breach (`> 40,000 KB`), or data staleness (`> 180 min`).

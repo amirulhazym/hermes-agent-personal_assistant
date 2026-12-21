@@ -4,7 +4,7 @@ param(
   [ValidateSet('Enroll', 'Run', 'Stop', 'Once')]
   [string]$Action,
 
-  [string]$VpsHost = 'ubuntu@119.28.119.151',
+  [string]$VpsHost = 'hermes-vps',
   [string]$RemoteHermes = '/home/ubuntu/.hermes',
   [string]$LocalRoot = '',
   [string]$PythonExe = 'python',

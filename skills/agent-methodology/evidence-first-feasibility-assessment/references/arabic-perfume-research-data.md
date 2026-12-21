@@ -4,7 +4,7 @@
 Research for: Top 5 Arabic perfumes for 26yo woman under RM100 in Malaysia, musky notes, based on Fragrantica/Parfumo community reviews.
 
 ## Access Limitations
-VPS IP (119.28.119.151, Tencent Singapore) blocked by Cloudflare on ALL major targets:
+VPS IP (<VPS_HOST>, Tencent Singapore) blocked by Cloudflare on ALL major targets:
 - Google, Bing, DuckDuckGo, Qwant, Yahoo — all bot detected
 - Fragrantica — Cloudflare on HTTPS; HTTP port 80 worked briefly
 - Parfumo — Cloudflare
