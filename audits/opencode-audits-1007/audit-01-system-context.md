@@ -10,7 +10,7 @@ gathered read-only on 2026-07-09.
 # audit-01-system-context.md — Hermes Agent (MarryJane / MJ) System Context
 
 > Auditor: OpenCode (external, read-only SSH + rsync snapshot)
-> Date: 2026-07-09 | VPS: 119.28.119.151 (Tencent, Singapore) — AUTHORITATIVE
+> Date: 2026-07-09 | VPS: <VPS_HOST> (Tencent, Singapore) — AUTHORITATIVE
 > Method: Live VPS read-only verification. Prior AI reports (Zhipu/Qwen/Sakana/Claude/Gemini) re-verified, not trusted blindly.
 
 ---

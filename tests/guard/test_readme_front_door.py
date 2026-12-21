@@ -1,4 +1,4 @@
-"""TDD contract tests for T1.2 README.md Agent Harness front door & sanitized visual assets."""
+"""TDD contract tests for README.md Agent Harness front door, hygiene & sanitized visual assets."""
 from __future__ import annotations
 
 import re
@@ -32,11 +32,13 @@ def test_readme_contains_honest_verified_metrics_and_no_inflated_claims():
     assert "112` skill definitions" in text or "112 skill definitions" in text
     assert "requirements-test.txt" in text
     assert "pytest tests -q" in text
+    assert "department-router" in text
+    assert "sync_free_models.py" in text
     # Guard against stale / inflated claims
     assert "100+ custom skills" not in text
     assert "206 passing CI runs" not in text
     assert "Total: 27 active cron jobs" not in text
-    assert "Private repo · Last updated June 28, 2026" not in text
+    assert "Private repo" not in text
 
 
 def test_readme_embeds_all_four_sanitized_visual_assets():
@@ -54,3 +56,14 @@ def test_readme_has_zero_live_whatsapp_group_jids():
     text = README.read_text(encoding="utf-8")
     assert not re.search(r"1203634\d+", text), "Live WhatsApp group JID must never appear in README"
     assert "@g.us" not in text, "Raw WhatsApp group JID must never appear in README"
+
+
+def test_readme_hygiene_zero_em_dashes_public_ips_or_employer_names():
+    text = README.read_text(encoding="utf-8")
+    assert "\u2014" not in text, "README must not contain em dashes"
+    ipv4_hits = [ip for ip in re.findall(r"\b(?:\d{1,3}\.){3}\d{1,3}\b", text) if ip != "127.0.0.1"]
+    assert not ipv4_hits, f"README must not contain non-loopback IPv4 addresses: {ipv4_hits}"
+    assert not re.search(
+        r"(?i)\b(maistorage|phison|valeris|bersatu\s+capital|public\s+bank|webxloo)\b",
+        text,
+    ), "README must not contain employer or recruitment-target names"

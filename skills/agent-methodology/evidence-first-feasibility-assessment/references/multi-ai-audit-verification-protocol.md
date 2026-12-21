@@ -99,7 +99,7 @@ gitleaks detect --source=/repo --log-opts="--all --full-history" --verbose
 | Category | Criteria | Example |
 |---|---|---|
 | **Credential exposure** 🔴 | Actual API keys, tokens, private key blobs | `sk-...` in commit history |
-| **Infrastructure recon** 🟠 | IP, SSH user+host, provider, ASN, SSH key paths | `119.28.119.151`, `ubuntu@` |
+| **Infrastructure recon** 🟠 | IP, SSH user+host, provider, ASN, SSH key paths | `<VPS_HOST>`, `ubuntu@` |
 | **Personal privacy** 🟡 | Real name, email, OS username, file paths with PII | `amiru`, `C:\Users\username\` |
 | **Operational detail** 🟢 | Cron schedules, architecture docs, tool names | Service names, ~/.hermes paths |
 | **Generic docs** ✅ | PRD, architecture, README with no identifiers | Standard project documentation |

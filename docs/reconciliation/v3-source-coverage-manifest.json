@@ -108,7 +108,7 @@
       "destination": null,
       "kind": "source-only",
       "source": "DECISIONS.md",
-      "source_sha256": "3991ede8c69877b0ff0ed687f9812816cb8f0ae5b70d75d019dfea0e566e1ab6"
+      "source_sha256": "a5b5e624969a623a6c13a3a121bfafa453c0348f37603248daf05f30b8e0b39a"
     },
     {
       "destination": null,
@@ -120,19 +120,19 @@
       "destination": null,
       "kind": "source-only",
       "source": "PROGRESS.md",
-      "source_sha256": "e2225cff0795d6e11d1ef228497ad862593e90eb21d7c8cefff7a103e6d0bc7f"
+      "source_sha256": "3fc0de5803a8ddab2bb15c0711c834d39aae1363d2751dc08bdfc7b653cfc103"
     },
     {
       "destination": null,
       "kind": "source-only",
       "source": "README.md",
-      "source_sha256": "7f36214f45ab8a6a0ef3b5bc3250ac85b77542b55e1b574a2ed4d3c85f90657d"
+      "source_sha256": "1b395a7fa124b8abfa92f1079fb02a7979de2836d888fcd0d5a2149ec4a81f51"
     },
     {
       "destination": null,
       "kind": "source-only",
       "source": "RUNBOOK.md",
-      "source_sha256": "a3222a45982dc49914d8502482a1858e444523e5a381640bb9a7c2750e1a2114"
+      "source_sha256": "9318a60b341b1ac7ac1656e7f3a003c7c8ef91944c96ac62409c77b195c46491"
     },
     {
       "destination": null,
@@ -510,7 +510,7 @@
       "destination": null,
       "kind": "source-only",
       "source": "operations/README.md",
-      "source_sha256": "4924b80ad45c1d63d096935e7844d16f9b295480b7c01bc6aacdc82978837c32"
+      "source_sha256": "90eb03d8dd567216310afc0cbea6356162cc23ec3aa244defbaf77e7f6c50e78"
     },
     {
       "destination": null,
@@ -600,7 +600,7 @@
       "destination": null,
       "kind": "source-only",
       "source": "patches/upstream-hermes/README.md",
-      "source_sha256": "e236ee05940ee7986861023ff54266c0f4b4ae72c64e2462ab00325fb188d148"
+      "source_sha256": "b6af484d051d0e18fc012b25a8977bbfa7447b3414421f3e04d5ee245b41a68d"
     },
     {
       "destination": null,
@@ -1512,13 +1512,13 @@
       "destination": null,
       "kind": "source-only",
       "source": "skills/agent-methodology/evidence-first-feasibility-assessment/references/arabic-perfume-research-data.md",
-      "source_sha256": "73af93f383582a26cbb1a8f6d1db49a10cff420c2adb7ce49ec2e81616977893"
+      "source_sha256": "bf7ae8507dcea7ab0de94b0e20bed25d9194f6470a7f55257b3af0213a9dc207"
     },
     {
       "destination": null,
       "kind": "source-only",
       "source": "skills/agent-methodology/evidence-first-feasibility-assessment/references/cloudflare-escalation-ladder.md",
-      "source_sha256": "baa0e5b2714a4677530399d1acf4d308664607d314dbc6dcddf436386e4b44c1"
+      "source_sha256": "fc504a04d7514e2fcd96a88807080f2da37864a48efbb90a030a84c4b6707cff"
     },
     {
       "destination": null,
@@ -1536,13 +1536,13 @@
       "destination": null,
       "kind": "source-only",
       "source": "skills/agent-methodology/evidence-first-feasibility-assessment/references/multi-ai-audit-verification-protocol.md",
-      "source_sha256": "f1efbf09efb9dc465a339329a4af22c9293011c9d02a36bc62dee13bda6330c3"
+      "source_sha256": "aee8bb6bedf5c0e9c640713e098f64a3a9afe76c82b0b39c0b9f92dd481e36a1"
     },
     {
       "destination": null,
       "kind": "source-only",
       "source": "skills/agent-methodology/evidence-first-feasibility-assessment/references/nebula-pricing-mechanism.md",
-      "source_sha256": "8305e2487b41099f65f3cdf22ad920273e81b72751ab2fe43fc3fdd68da49e81"
+      "source_sha256": "589b3b220a565672cb043da4daf884a55b06bcabf0dff7b09b5d583609156e00"
     },
     {
       "destination": null,
@@ -2424,7 +2424,7 @@
       "destination": null,
       "kind": "source-only",
       "source": "skills/devops/web-scraping-tools/references/10-solutions-anti-bot.md",
-      "source_sha256": "fdee3926c7e0a44bd3ea15d8ad50f7fb53692e7a267447b6049bfb722f02d300"
+      "source_sha256": "f3c4a1c8034495c0bd19ba1c2087da483b21b842b4b7b282ca187a5d71cea85d"
     },
     {
       "destination": null,

@@ -1,6 +1,6 @@
 # Anti-Bot Bypass Stack — 10 Solutions for Hermes
 **Tarikh:** 8 Jul 2026 23:30 MYT
-**VPS:** Tencent Lighthouse SG (119.28.119.151)
+**VPS:** Tencent Lighthouse SG (<VPS_HOST>)
 **Tested:** curl_cffi + cloudscraper live di VPS
 
 ---

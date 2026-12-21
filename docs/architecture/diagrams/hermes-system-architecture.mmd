@@ -1,0 +1,50 @@
+flowchart TB
+    subgraph Ingress["1. Multi-Channel Ingress"]
+        WA["WhatsApp Groups & DM<br/>Baileys 7.0.1 Loopback (:3000)"]
+        TG["Telegram Bot API<br/>Admin & Alerts"]
+        WEB["Hermes Webapp (:9120)<br/>Caddy HTTPS (:29800) + Mobile App"]
+        CRON["Cron Scheduler & CLI<br/>13 Active Jobs (11 no_agent)"]
+    end
+
+    subgraph Admission["2. Fail-Closed Admission & v1.0.7 Profile Multiplexer"]
+        DR["plugins/department-router<br/>pre_gateway_dispatch Hook"]
+        DROP["Fail-Closed Skip<br/>Unknown / Sandbox / Onboarding<br/>10-char SHA-256 Fingerprint Only"]
+        MUX["gateway.profile_routes (v1.0.7)<br/>8 Isolated Specialist Profiles<br/>28-Cmd Allowlist | 4h Idle / 4 AM Reset"]
+    end
+
+    subgraph Runtime["3. Agent Core, Hooks & Tooling (Python 3.14.9)"]
+        HOOKS["Deterministic Hooks<br/>med-auto-confirm (clause-bound)<br/>health-default-bridge (mtime_ns)"]
+        SKILLS["112 Skills (29 Custom)<br/>skills.external_dirs (/xcute, /med-tracker, /diet-tracker)"]
+        SEARCH["Research & Extraction Stack<br/>search-cascade (11-key Tavily + DDGS)<br/>hybrid-web (Trafilatura/Crawl4AI/Jina)<br/>Agent Reach 1.6.2 (uv) | context7 MCP"]
+        MODELS["Multi-Provider LLM Router<br/>Codex OAuth / DeepSeek / GMI / Free Tiers<br/>sync_free_models.py (05:15 MYT)"]
+    end
+
+    subgraph State["4. Persistence & Secret Boundary"]
+        SQLITE["SQLite WAL + FTS5 (state.db)<br/>60-Day Window (234 MB)<br/>341 Sessions | 26,913 Messages"]
+        MEM["Durable Memory<br/>MEMORY.md + USER.md + Profile SOUL.md"]
+        SECRETS["Private Secrets (Outside Git, chmod 600)<br/>~/.hermes/.env | departments.local.yaml<br/>~/secrets/huawei_tokens.json"]
+    end
+
+    subgraph Ops["5. Independent Ops, Telemetry & CI Governance"]
+        HEALTH["scripts/health_check.py (Linux Cron)<br/>Bridge Bearer Auth | RAM+Swap | 6h Dedup"]
+        HUAWEI["huawei-health-sync (09:30 / 15:00 / 23:50 MYT)<br/>Watch Fit 4 Pro -> Dynamic BMR/TDEE"]
+        GOV["AGENTS.md v4 Governance<br/>3-Job GitHub Actions CI | 695-Entry SHA-256 Manifest<br/>drift_check.sh (drift=0) | Nightly Hygiene (23:55 MYT)"]
+    end
+
+    WA --> DR
+    TG --> MUX
+    WEB --> MUX
+    CRON --> MUX
+    DR -->|"Denied"| DROP
+    DR -->|"Allowed Active Dept"| MUX
+    MUX --> HOOKS
+    MUX --> SKILLS
+    MUX --> SEARCH
+    MUX --> MODELS
+    MUX <--> SQLITE
+    MUX <--> MEM
+    DR -.->|"Read-Only"| SECRETS
+    HEALTH -.->|"GET /health + Alert"| WA
+    HEALTH -.->|"HTML-Escaped Alert"| TG
+    HUAWEI -.->|"Atomic JSON"| MEM
+    GOV -.->|"Hash-Checked Deploy"| Admission

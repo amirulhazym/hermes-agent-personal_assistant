@@ -2,7 +2,7 @@
 
 > **Auditor:** Z.ai (GLM-5.2) — fresh, independent, evidence-first pass
 > **Date:** 2026-07-09
-> **Basis:** Read-only SSH to live VPS `ubuntu@119.28.119.151` (~/.hermes/), the fresh `~/hermes-snapshot-20260709/` (1157 files), `~/mjay/audit-prep/`, and the locally-available prior audits. No file on the VPS was modified.
+> **Basis:** Read-only SSH to live VPS `ubuntu@<VPS_HOST>` (~/.hermes/), the fresh `~/hermes-snapshot-20260709/` (1157 files), `~/mjay/audit-prep/`, and the locally-available prior audits. No file on the VPS was modified.
 > **Stance:** Unbiased. Prior audits (zcode 44-finding set, gemini, zhipu, qwen, sakana, claude) treated as leads only — every claim re-verified against live files. Gemini's CVE-2026-48063 + BD taper 4mg deficit claims are FABRICATED per the user/evidence and are struck (not reproduced).
 > **Epistemic rule applied throughout:** every claim cites file:line or raw output; unverifiable claims are tagged UNVERIFIED / THEORETICAL.
 
@@ -21,7 +21,7 @@ The system is **not** a medication tracker. It is a self-hosted, always-on **age
 ```
                          ┌─────────────────────────────────────────────┐
                          │  TENCENT LIGHTHOUSE VPS (Singapore)          │
-                         │  ubuntu@119.28.119.151  — AUTHORITATIVE      │
+                         │  ubuntu@<VPS_HOST>  — AUTHORITATIVE      │
                          │                                             │
    WhatsApp ◄──Baileys──►│  hermes gateway (systemd, Restart=always)    │
    Telegram ◄────────────│      │                                      │

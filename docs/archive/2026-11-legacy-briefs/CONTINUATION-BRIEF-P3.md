@@ -46,8 +46,8 @@ docs/superpowers/specs/2026-07-11-phase4-os-vision-HOLD.md).
 
 ## 2. ENVIRONMENT
 
-- **VPS**: `ubuntu@119.28.119.151`, home `/home/ubuntu`.
-  SSH: `ssh -o ConnectTimeout=10 ubuntu@119.28.119.151`.
+- **VPS**: `ubuntu@<VPS_HOST>`, home `/home/ubuntu`.
+  SSH: `ssh -o ConnectTimeout=10 ubuntu@<VPS_HOST>`.
 - **Hermes**: `~/.hermes/` (config, hooks, scripts, whatsapp/session).
   Agent: `~/.hermes/hermes-agent/` (venv).
 - **Gateway**: `systemd --user` `hermes-gateway.service`, **`Restart=always`**,
@@ -238,11 +238,11 @@ git -C "F:\AI Prep\OVIS\Hermes Agent\MJay" branch
 # open: OVERHAUL-EXECUTION-PROMPT.md, CONTINUATION-BRIEF-P3.md
 
 # VPS
-ssh ubuntu@119.28.119.151 'systemctl --user status hermes-gateway --no-pager | head -8'
-ssh ubuntu@119.28.119.151 'ls -la ~/hermes-overhaul-backup/pre-p3/ 2>&1 | head'
-ssh ubuntu@119.28.119.151 'test -d ~/.hermes/.git && echo "git:yes" || echo "git:no"'
-ssh ubuntu@119.28.119.151 'ls ~/.hermes/scripts/med_chain/tests/'
-ssh ubuntu@119.28.119.151 'python3 -c "import json;d=json.load(open(\"/home/ubuntu/.hermes/cron/jobs.json\"));j=[x for x in d[\"jobs\"] if x[\"name\"]==\"hello-world-watch\"][0];print(j[\"state\"], j[\"schedule\"])"'
+ssh ubuntu@<VPS_HOST> 'systemctl --user status hermes-gateway --no-pager | head -8'
+ssh ubuntu@<VPS_HOST> 'ls -la ~/hermes-overhaul-backup/pre-p3/ 2>&1 | head'
+ssh ubuntu@<VPS_HOST> 'test -d ~/.hermes/.git && echo "git:yes" || echo "git:no"'
+ssh ubuntu@<VPS_HOST> 'ls ~/.hermes/scripts/med_chain/tests/'
+ssh ubuntu@<VPS_HOST> 'python3 -c "import json;d=json.load(open(\"/home/ubuntu/.hermes/cron/jobs.json\"));j=[x for x in d[\"jobs\"] if x[\"name\"]==\"hello-world-watch\"][0];print(j[\"state\"], j[\"schedule\"])"'
 ```
 
 ## 7b. P3 COMPLETION ACTUALS (2026-07-11)

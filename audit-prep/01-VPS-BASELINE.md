@@ -1,7 +1,7 @@
 # VPS Baseline — Complete Hermes Agent System Inventory
 
 > **Generated:** Tuesday, July 7, 2026 — 12:15 MYT  
-> **Server:** Tencent Lighthouse, Singapore (119.28.119.151)  
+> **Server:** Tencent Lighthouse, Singapore (<VPS_HOST>)
 > **Purpose:** Full inventory for external AI agent cross-platform audit  
 > **Profile:** default
 
@@ -19,7 +19,7 @@
 | Disk | 40G total — 16G used (43%) — 22G free |
 | RAM | 1.9G total — 756M used — 149M free — 1.2G avail |
 | Load Avg | 0.10 / 0.05 / 0.01 |
-| IP | 119.28.119.151 (Singapore — datacenter IP) |
+| IP | <VPS_HOST> (Singapore — datacenter IP) |
 | Hermes Version | v0.17.0 |
 | Config Version | v31 |
 

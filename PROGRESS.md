@@ -276,7 +276,7 @@
 - [x] **Stale state removed**: `gateway_state.json` was persisting `"running"` from SIGTERM-killed run, blocking background starts
 - [x] **Gateway restarted**: `Start-Process -WindowStyle Hidden` (not `nohup`/`setsid` which fail in WSL bash -c context)
 - [x] **Both platforms verified**: Telegram ✅ + WhatsApp ✅
-- [x] **Privacy cleanup**: Drug names, company names (Maistorage/Phison), over-explaining removed from all docs
+- [x] **Privacy cleanup**: Drug names, target company names, over-explaining removed from all docs
 - [x] **Git pushed**: Privacy cleanup commit + gateway fix
 
 ## Phase 15 — Audit Creation & System Documentation (28 June 2026)
@@ -714,7 +714,7 @@ F:\AI Prep\OVIS\Hermes Agent\MJay\PROGRESS.md         (Phase 24 added)
 F:\AI Prep\OVIS\Hermes Agent\MJay\DECISIONS.md        (Decisions 2026-07-01 added)
 F:\AI Prep\OVIS\Hermes Agent\MJay\RUNBOOK.md          (System overview updated to VPS)
 
-VPS (119.28.119.151):
+VPS (<VPS_HOST>):
   ~/.hermes/config.yaml                               (timezone, STT, vision, base_url)
   ~/.hermes/.env                                      (our API keys)
   ~/.hermes/SOUL.md                                   (persona)

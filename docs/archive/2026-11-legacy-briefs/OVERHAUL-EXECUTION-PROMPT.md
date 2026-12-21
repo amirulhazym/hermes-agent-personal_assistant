@@ -85,7 +85,7 @@ When you produce the Master Implementation Plan, you MUST:
 
 ### Project Summary
 - **System:** Hermes Agent (Nous Research) — personal AI assistant for amirulhazym
-- **Host:** Tencent Lighthouse VPS, Singapore (Linux, ubuntu@119.28.119.151)
+- **Host:** Tencent Lighthouse VPS, Singapore (Linux, ubuntu@<VPS_HOST>)
 - **Working dir (VPS):** `~/mjay/` (git repo)
 - **Working dir (PC — your environment):** `F:\AI Prep\OVIS\Hermes Agent\MJay\`
 - **Goal:** Transform from generic chatbot → multi-agent expert system that acts like real humans across common + specialized tasks. Currently <5% of target.
@@ -232,7 +232,7 @@ All paths relative to `F:\AI Prep\OVIS\Hermes Agent\MJay\`.
 ### Your Role
 You are the **EXECUTION AGENT** for the overhaul. You drive the process — but you MUST ask before acting.
 
-MJ (native VPS agent) is **VERIFIER ONLY**. For live-VPS truth checks you have two options: (a) self-verify via `ssh ubuntu@119.28.119.151` read-only commands (`wc -c`, `grep`, `git status`, `cat` non-PII) — same access the auditors used; or (b) ask the owner to relay to MJ for independent native verification. NEVER modify VPS without explicit user "go".
+MJ (native VPS agent) is **VERIFIER ONLY**. For live-VPS truth checks you have two options: (a) self-verify via `ssh ubuntu@<VPS_HOST>` read-only commands (`wc -c`, `grep`, `git status`, `cat` non-PII) — same access the auditors used; or (b) ask the owner to relay to MJ for independent native verification. NEVER modify VPS without explicit user "go".
 
 ### Freeze Rule (ACTIVE)
 Execution requires explicit user approval per phase/step. The user (amirulhazym) says "go" for each phase/step before any system change. No changes without that explicit "go".
@@ -296,7 +296,7 @@ Execution requires explicit user approval per phase/step. The user (amirulhazym)
 - Correction ≠ Approval: a corrected value isn't implicit approval for a full multi-step plan.
 
 ### R6 — VPS Read-Only Verification
-- Live VPS truth checks: `ssh ubuntu@119.28.119.151` with **read-only** commands (`wc -c`, `grep`, `git status`, `cat` non-PII). Same access auditors used.
+- Live VPS truth checks: `ssh ubuntu@<VPS_HOST>` with **read-only** commands (`wc -c`, `grep`, `git status`, `cat` non-PII). Same access auditors used.
 - NEVER modify VPS via SSH without explicit user "go".
 - MJ (native Hermes) is verifier-of-record — for independent native check, ask owner to relay; self-verify read-only via SSH is acceptable.
 

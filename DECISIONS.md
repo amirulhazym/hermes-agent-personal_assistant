@@ -177,7 +177,7 @@ All infrastructure and account questions resolved.
 | 2 | **Re-clone over fix** | Instead of fixing the broken docs-repo git, re-cloned from upstream. Faster than untangling wrong remote and missing files. |
 | 3 | **Gemini plugin physically renamed** | `plugins/model-providers/gemini/` → `_gemini/` to prevent auto-extend from resurrecting Gemini via `.pyc` files. |
 | 4 | **gateway_state.json must be removed** on stale-signal exit | When gateway gets SIGTERM it writes `gateway_state=running`. Next start refuses if state says "running". `rm ~/.hermes/gateway_state.json` fixes it. |
-| 5 | **Privacy: docs cleanup** | Medication names, company names (Maistorage/Phison), over-explaining removed from README.md, DECISIONS.md, PROGRESS.md, RUNBOOK.md, ADVANCED-IDEAS.md |
+| 5 | **Privacy: docs cleanup** | Medication names, target company names, over-explaining removed from README.md, DECISIONS.md, PROGRESS.md, RUNBOOK.md, ADVANCED-IDEAS.md |
 
 ### Decisions Made (2026-06-29)
 

@@ -2,7 +2,7 @@
 
 ## Geolocation
 
-VPS IP: 119.28.119.151 (AS132203 Tencent, Singapore)
+VPS IP: <VPS_HOST> (AS132203 Tencent, Singapore)
 - ifconfig.co: country="Singapore", country_iso="SG", city="Singapore"
 - ipinfo.io: country="SG", city="Singapore"
 

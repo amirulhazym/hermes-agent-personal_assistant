@@ -50,13 +50,13 @@ Execution is now at P1 (med-chain engine build).**
 
 ## 2. ENVIRONMENT
 
-- **VPS**: Tencent Lighthouse SG, `ubuntu@119.28.119.151`, home `/home/ubuntu`.
-  SSH: `ssh -o ConnectTimeout=10 ubuntu@119.28.119.151`.
+- **VPS**: Tencent Lighthouse SG, `ubuntu@<VPS_HOST>`, home `/home/ubuntu`.
+  SSH: `ssh -o ConnectTimeout=10 ubuntu@<VPS_HOST>`.
 - **Hermes install**: `~/.hermes/` (config, hooks, scripts, whatsapp/session).
   Agent code: `~/.hermes/hermes-agent/` (venv at `hermes-agent/venv/bin/hermes`).
 - **Gateway supervision**: `systemd --user` service `hermes-gateway.service`
   (enabled, `Restart=always`).
-  Restart: `ssh ubuntu@119.28.119.151 'systemctl --user restart hermes-gateway'`.
+  Restart: `ssh ubuntu@<VPS_HOST> 'systemctl --user restart hermes-gateway'`.
   Health check (cron `*/15`): `health_check.py` only ALERTS, does not restart.
 - **VPS timezone**: `Asia/Shanghai` (UTC+8) = MYT — time-based med logic works.
 - **Local workspace (this repo)**: `F:\AI Prep\OVIS\Hermes Agent\MJay` (git repo;
@@ -187,10 +187,10 @@ git -C "F:\AI Prep\OVIS\Hermes Agent\MJay" log --oneline -5
 #       audit-prep/MED_CHAIN_ENGINE_SPEC_v3.md
 
 # VPS orientation
-ssh ubuntu@119.28.119.151 'systemctl --user status hermes-gateway --no-pager | head -6'
-ssh ubuntu@119.28.119.151 'cat ~/.hermes/chain-state.json | head -20'
-ssh ubuntu@119.28.119.151 'ls -la ~/.hermes/scripts/med_chain/ 2>&1 | head'   # expect: not found
-ssh ubuntu@119.28.119.151 'ls -la ~/hermes-overhaul-backup/'
+ssh ubuntu@<VPS_HOST> 'systemctl --user status hermes-gateway --no-pager | head -6'
+ssh ubuntu@<VPS_HOST> 'cat ~/.hermes/chain-state.json | head -20'
+ssh ubuntu@<VPS_HOST> 'ls -la ~/.hermes/scripts/med_chain/ 2>&1 | head'   # expect: not found
+ssh ubuntu@<VPS_HOST> 'ls -la ~/hermes-overhaul-backup/'
 ```
 
 ## 8. NEXT MOVES (after P1)
