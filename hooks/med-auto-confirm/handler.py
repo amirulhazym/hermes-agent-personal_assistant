@@ -154,8 +154,8 @@ ENV_RE = re.compile(r"^\s*\[[^\]]*\]\s*")
 # otherwise "jam 610" grabs only "61" and the trailing "0" is lost.
 TIME_RE = re.compile(
     r"(?:(?:\bpukul\b|\bjam\b|\bat\b|@|\bpada\b)\s*"
-    r"(?:(?P<ah>\d{1,2})[:.](?P<am>\d{2})"          # jam 4.25 / jam 12:15
-    r"|(?P<bh>\d{1,2})(?P<bm>\d{2}))"              # jam 1215 / jam 610
+    r"(?:(?P<bh>\d{1,2})(?P<bm>\d{2})(?!\d)"       # jam 1215 / jam 610
+    r"|(?P<ah>\d{1,2})(?:[:.](?P<am>\d{2}))?)"     # jam 4.25 / jam 12:15 / jam 4
     r"\s*(?P<ap1>am|pm)?)"
     r"|(?P<ch>\d{1,2})[:.](?P<cm>\d{2})\s*(?P<ap2>am|pm)?"   # 4.25pm / 12:15
     r"|(?P<dh>\d{1,2})(?P<dm>\d{2})\s*(?P<ap3>am|pm)?"       # 815 / 1215

@@ -474,7 +474,7 @@
       "destination": null,
       "kind": "source-only",
       "source": "hooks/med-auto-confirm/handler.py",
-      "source_sha256": "8322489b34fd8e01ade4053162f5800c35b7566898c0a43056bd726e45fab23f"
+      "source_sha256": "67b286af1d9215b3235d5b152aaa22f122fb52ceac17a8ed70bc205c3c6a2b4e"
     },
     {
       "destination": "/home/ubuntu/.hermes/hooks/med-auto-confirm/test_hook_chain.py",
