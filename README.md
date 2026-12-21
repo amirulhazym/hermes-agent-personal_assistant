@@ -1,245 +1,314 @@
-# Hermes: AI Agent Harness & Multi-Channel Operations System
+<div align="center">
 
-[![Runtime](https://img.shields.io/badge/Hermes%20Runtime-v1.0.7%20(Python%203.14.9)-356AC3)](https://github.com/NousResearch/hermes-agent)
-[![Channels](https://img.shields.io/badge/Channels-WhatsApp%20%7C%20Telegram%20%7C%20Webapp%20%7C%20Mobile%20%7C%20CLI-26A5E4)](#architecture--end-to-end-data-flow)
-[![Multi-Agent](https://img.shields.io/badge/Multi--Agent-8%20Isolated%20Profiles%20(Live)-6F42C1)](#live-multi-agent-department-architecture)
-[![Memory](https://img.shields.io/badge/Memory-SQLite%20FTS5%20Session%20Store-003B57?logo=sqlite&logoColor=white)](#measured-operational-benchmarks--evidence)
-[![CI](https://img.shields.io/github/actions/workflow/status/amirulhazym/hermes-agent-personal_assistant/ci.yml?branch=main&label=CI%20(test%20%2B%20pytest%20%2B%20guards))](https://github.com/amirulhazym/hermes-agent-personal_assistant/actions/workflows/ci.yml)
-[![Status](https://img.shields.io/badge/Dogfooded%2024%2F7%20Since-June%202026-2EA043)](#product-overview--problem-statement)
-[![License](https://img.shields.io/badge/License-MIT-2EA043)](LICENSE)
+<h1>Hermes</h1>
 
-**A 24/7 AI agent harness and multi-channel operations system extending Nous Research Hermes (`v1.0.7`, Python `3.14.9`) with fail-closed 8-department WhatsApp multiplexing, deterministic safety hooks, automated CI/manifest release governance, and self-monitoring operations on a constrained `1.9 GiB RAM` Ubuntu VPS.**
+<h3>AI Agent Harness &amp; Multi-Channel Operations System</h3>
 
-[Overview](#product-overview--problem-statement) | [Ownership Boundary](#what-i-engineered-vs-upstream-runtime) | [Architecture](#architecture--end-to-end-data-flow) | [Multi-Agent Router](#live-multi-agent-department-architecture) | [Workflows](#representative-workflows--concrete-examples) | [Decisions & Trade-Offs](#design-decisions-alternatives--trade-offs) | [Benchmarks & Proof](#measured-operational-benchmarks--evidence) | [Quick Verification](#clone--verify-in-30-seconds) | [Docs Map](#repository-documentation-map)
+<p>
+  <strong>24/7 production-hardened extension of Nous Research Hermes (<code>v1.0.7</code> · Python <code>3.14.9</code>)</strong><br/>
+  Fail-closed 8-department WhatsApp multiplexing, deterministic safety hooks, automated CI/manifest release governance, and self-monitoring operations on a single <code>1.9 GiB RAM</code> Ubuntu VPS.
+</p>
 
-> **Verified Repository & Live Runtime Snapshot (`main @ 4c215b5ade`, Dec 2026):** 3-job GitHub Actions CI green (`test`, `pytest`, `guards`) | `105` CI med-chain `unittest` cases + `22` clause-bound hook parser tests + standalone clean-clone `pytest` suite (`0` collection errors) | `10` tracked custom plugins + live community/upstream plugins | `8` live multiplexed department profiles (`core-pm`, `account-expert`, `system-expert`, `rnd-specialist`, `designer-specialist`, `health-specialist`, `dev-specialist`, `researcher-specialist`) | `13` active scheduled jobs (`21` total configured) | `112` skill definitions (`29` project-specific) | `695/695` SHA-256 source-coverage manifest verified | `drift_check.sh` PASS (`drift=0`) | `60`-day clean SQLite FTS5 active store (`341` sessions / `26,913` messages in `234 MB` post-rebuild from `1,983+` cumulative sessions / `3.55 GiB`).
+<p>
+  <a href="https://github.com/NousResearch/hermes-agent"><img src="https://img.shields.io/badge/Hermes%20Runtime-v1.0.7%20(Python%203.14.9)-356AC3?style=for-the-badge" alt="Hermes Runtime v1.0.7"/></a>
+  <a href="#-live-multi-agent-department-router"><img src="https://img.shields.io/badge/Multi--Agent-8%20Isolated%20Profiles-6F42C1?style=for-the-badge" alt="8 Isolated Profiles"/></a>
+  <a href="https://github.com/amirulhazym/hermes-agent-personal_assistant/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/amirulhazym/hermes-agent-personal_assistant/ci.yml?branch=main&style=for-the-badge&label=CI%20(test%20%2B%20pytest%20%2B%20guards)" alt="CI Status"/></a>
+  <a href="#-measured-benchmarks--visual-proof"><img src="https://img.shields.io/badge/Memory-SQLite%20FTS5-003B57?style=for-the-badge&logo=sqlite&logoColor=white" alt="SQLite FTS5"/></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-2EA043?style=for-the-badge" alt="MIT License"/></a>
+</p>
+
+<p>
+  <a href="#-overview--problem-statement">Overview</a> &middot;
+  <a href="#-what-i-engineered-vs-upstream-runtime">Ownership</a> &middot;
+  <a href="#-architecture--data-flow">Architecture</a> &middot;
+  <a href="#-live-multi-agent-department-router">Multi-Agent</a> &middot;
+  <a href="#-workflows--governance-pipeline">Workflows</a> &middot;
+  <a href="#-measured-benchmarks--visual-proof">Benchmarks &amp; Proof</a> &middot;
+  <a href="#-clone--verify-in-30-seconds">Quick Verify</a> &middot;
+  <a href="#-security-deployment--cost">Security &amp; Cost</a> &middot;
+  <a href="#-repository-documentation-map">Docs Map</a>
+</p>
+
+<br/>
+
+<a href="docs/assets/hermes-harness-architecture.png">
+  <img src="docs/assets/hermes-harness-architecture.png" alt="Hermes Multi-Channel Agent Harness & Operations Architecture" width="100%"/>
+</a>
+
+<br/>
+<sub><em>End-to-end live v1.0.7 architecture running 4 platforms, 8 isolated profiles, and 3-job CI governance on 1.9 GiB RAM. Click image for full 3200&times;1800 view.</em></sub>
+
+</div>
+
+<br/>
+
+### At-a-Glance Verified System Footprint
+
+| Runtime & Channels | Multi-Agent & Extensions | Testing & Governance Gates | Live Storage & Headroom |
+| :--- | :--- | :--- | :--- |
+| **Upstream Base:** [`v1.0.7`](docs/reconciliation/hermes-v107-runtime-lock.json) (`Python 3.14.9`) | **Isolated Profiles:** [`8` live departments](config/profiles/) | **CI Matrix:** [3 parallel jobs](.github/workflows/ci.yml) (`test`, `pytest`, `guards`) | **SQLite FTS5:** `234 MB` 60-day clean store (`341` sessions) |
+| **Overlays:** [`4` SHA-256 patches](patches/upstream-hermes/README.md) | **Plugins:** `10` tracked custom plugins | **Deterministic Tests:** `105` CI + `22` parser `unittest` + `pytest` | **Historical Recovery:** `3.55 GiB` &rarr; `206.51 MB` (`-94.3%`) |
+| **Live Surfaces:** WhatsApp (`:3000`), Telegram, Webapp (`:9120`), Mobile (`:29800`), CLI | **Skills & Jobs:** `112` skill definitions (`29` project-specific) &middot; `13` active scheduled jobs | **Integrity:** [`695/695` SHA-256 manifest](docs/reconciliation/v3-source-coverage-manifest.json) &middot; [`drift=0`](scripts/monitor/drift_check.sh) | **VPS Budget:** `~$0.84/mo` &middot; `718 MiB` RAM available on `1.9 GiB` |
 
 ---
 
-## Product Overview & Problem Statement
+## 🧭 Overview & Problem Statement
 
-Running an AI assistant as an interactive chat window is easy. Running one reliably 24/7 inside everyday messaging platforms, where missed reminders, cross-chat data leaks, silent token expiry, runaway disk growth, or unreviewed shell commands carry real consequences, requires harness engineering rather than prompt tweaking.
+Running an AI assistant as a local chat demo is straightforward. Operating one reliably 24/7 inside everyday messaging platforms, where missed alerts, cross-chat leakage, silent OAuth expiry, runaway database growth, or unreviewed shell commands carry real failure costs, requires **harness engineering** rather than prompt tweaking.
 
-**Hermes (`hermes-agent-personal_assistant`)** solves four concrete operational problems on a single `~$0.84/month` (`~$10.08/year`), `1.9 GiB RAM` Ubuntu 24.04 VPS:
-
-1. **Unified Multi-Channel Access Without App Sprawl:** Operates across WhatsApp (local loopback Baileys `7.0.1` bridge on `127.0.0.1:3000`, zero paid Meta API fees), Telegram, Hermes Webapp (`127.0.0.1:9120` behind Caddy HTTPS `:29800`), Hermes Mobile App, and CLI using shared durable memory (`MEMORY.md`, `USER.md`) and indexed SQLite FTS5 history.
-2. **Department Isolation Without Process Explosion:** Routes 8 dedicated specialist workspaces over one WhatsApp bot account using native `v1.0.7` profile multiplexing (`gateway.profile_routes`) gated by a fail-closed `pre_gateway_dispatch` plugin (`plugins/department-router/`), avoiding the RAM overhead of running 8 separate gateway daemons.
-3. **Deterministic Safety Where LLMs Should Not Guess:** Moves time-critical scheduling, multi-timestamp event parsing, state persistence, wearable energy calculations, and release verification out of probabilistic LLM prompts into deterministic, unit-tested Python scripts and lifecycle hooks with atomic writes and backup rotation.
-4. **Reproducible Single-SSOT Operations (`AGENTS.md` v4):** Prevents live-server configuration drift through a `695`-entry SHA-256 source-coverage manifest (`docs/reconciliation/v3-source-coverage-manifest.json`), automated nightly Git hygiene (`23:55 MYT`), bounded remediation (`00:25 MYT`), independent health monitoring (`scripts/health_check.py`), and exact-SHA human release approval (`APPROVE RELEASE <full-sha>`).
-
-### Intended Users, Use Cases & Operational Value
-
-| Audience / Operator Role | Concrete Workflow | Harness Safeguard & Measurable Value |
+| Operational Problem | Engineered Harness Solution | Primary Code & Proof Surface |
 | :--- | :--- | :--- |
-| **Daily Multi-Channel Operator** | Chat across WhatsApp, Telegram, Webapp, and Mobile with shared long-term memory and searchable past transcripts | `MEMORY.md` + `USER.md` + SQLite FTS5 (`session_search`) + `4h` idle / `4 AM` daily reset via `hermes-session-reset-policy` |
-| **Department Specialist Workspaces** | Separate WhatsApp groups for ops (`@system`), dev (`@dev`), R&D (`@rnd`), design (`@designer`), finance (`@account`), research (`@researcher`), and strictly isolated `@health` | Deny-by-default `pre_gateway_dispatch` routing; unknown/sandbox groups dropped with SHA-256 fingerprint logging only (zero raw JIDs logged) |
-| **24/7 Reliability & Automation Workload** | Scheduled reminders, wearable cloud telemetry sync (`09:30 / 15:00 / 23:50 MYT`), and daily reporting where missed alerts carry real failure cost | Deterministic `no_agent: true` scripts (`$0` LLM spend), clause-bound parser (`hooks/med-auto-confirm/handler.py`), atomic `tmp -> fsync -> os.replace` writes |
-| **Software / AI Systems Reviewer** | Clone repo on a clean machine, inspect architecture, and run standalone tests and security guards without VPS credentials | Clean-clone `pytest tests -q`, `105` CI med-chain `unittest` cases + `22` parser tests, secret scan, PII diff screen, and `695/695` manifest check in `< 30 seconds` |
+| **Channel Sprawl & API Fees** | Unifies WhatsApp (local loopback Baileys `7.0.1` on `127.0.0.1:3000`, `$0` Meta API fees), Telegram, Webapp (`:9120` behind Caddy `:29800`), Mobile App, and CLI over shared memory. | [`patches/upstream-hermes/README.md`](patches/upstream-hermes/README.md) &middot; [`RUNBOOK.md`](RUNBOOK.md) |
+| **Multi-Agent RAM Explosion** | Routes 8 specialist workspaces over one bot account via native `v1.0.7` profile multiplexing (`DEC-008`) gated by a fail-closed `pre_gateway_dispatch` plugin instead of 8 separate daemons. | [`plugins/department-router/`](plugins/department-router/) &middot; [`scripts/sync_department_profiles.py`](scripts/sync_department_profiles.py) |
+| **LLM Guesswork on Critical State** | Moves multi-timestamp parsing, scheduled reminders, wearable energy math, and backups into deterministic, unit-tested Python hooks and `no_agent: true` scripts with atomic writes. | [`hooks/med-auto-confirm/handler.py`](hooks/med-auto-confirm/handler.py) &middot; [`huawei-health-sync/README.md`](huawei-health-sync/README.md) |
+| **Live-Server Drift & Unsafe Edits** | Enforces one SSOT repo ([`AGENTS.md`](AGENTS.md) v4), a `695`-entry SHA-256 manifest, 3-job GitHub CI, exact-SHA release promotion, and nightly hygiene/autofix/watchdog crons. | [`AGENTS.md`](AGENTS.md) &middot; [`scripts/nightly_git_hygiene.py`](scripts/nightly_git_hygiene.py) |
 
----
+### Intended Users & Practical Value
 
-## What I Engineered vs. Upstream Runtime
-
-This repository extends, patches, hardens, and operates the open-source **Nous Research Hermes Agent (`v1.0.7`, MIT)** runtime rather than claiming to have built the base LLM inference loop from scratch.
-
-| Layer | Owned by Upstream (`NousResearch/hermes-agent v1.0.7`) | Engineered, Patched & Operated Here (`hermes-agent-personal_assistant`) |
+| Operator / Reviewer Persona | Concrete Workflow | Safeguard & Measurable Value |
 | :--- | :--- | :--- |
-| **Core Runtime & Overlays** | Python `3.14.9` CLI/gateway daemon (`hermes_cli.main gateway run`), base SQLite `state.db` schema, upstream Webapp (`dist-webapp`), base Baileys bridge (`bridge.js`). | `4` minimal, SHA-256-pinned `v1.0.7` surgical overlay patches ([`docs/reconciliation/hermes-v107-runtime-lock.json`](docs/reconciliation/hermes-v107-runtime-lock.json)): fail-closed auxiliary LLM middleware, `GoalManager.resume()` counter reset, stable `@whiskeysockets/baileys@7.0.1` pin, and persistent `SESSION_DIR/wa-version.json` + `keepAliveIntervalMs=25000` reconnect hardening (down from 13 overlays on `v0.21.0`). |
-| **Multi-Agent Routing & Profiles** | Native `gateway.multiplex_profiles`, `gateway.profile_routes`, and `pre_gateway_dispatch` hook surface. | Fail-closed [`router/registry.py`](router/registry.py), Pydantic v2 [`router/handoff.py`](router/handoff.py), 4-step [`router/onboarding.py`](router/onboarding.py), [`plugins/department-router/`](plugins/department-router/), `8` specialist personas ([`config/profiles/`](config/profiles/)), and idempotent [`scripts/sync_department_profiles.py`](scripts/sync_department_profiles.py) inheriting `28`-command allowlists, `skills.external_dirs`, `4h` idle + `4 AM` session reset, and an `st_mtime_ns` auto-reloading health bridge hook. |
-| **Plugins, Hooks & Research Stack** | Plugin loader interface, hook event bus, bundled default skills. | `10` tracked custom plugins (`department-router`, `gemini-r6b3-guardrail`, `git-workflow-guard`, `google-workspace-commands`, `hybrid-web`, `lightclawbot`, `model-providers`, `nightly-git-closure`, `search-cascade`, `trafilatura`), clause-bound multi-clock [`hooks/med-auto-confirm/handler.py`](hooks/med-auto-confirm/handler.py), `29` project-specific skills (`112` total), `11`-key Tavily rotation + DDGS cascade, `Agent Reach 1.6.2` (`uv 0.14.0`, Exa + Jina Reader), and `context7` read-only docs MCP. |
-| **Operations, Cost & Reliability** | None (upstream only ships its own framework tests). | Independent Bearer-authenticated [`scripts/health_check.py`](scripts/health_check.py) (RAM + swap tracking, 6h dedup, HTML-escaped Telegram fallback, dynamic Python `3.14` venv discovery), daily `05:15 MYT` [`scripts/sync_free_models.py`](scripts/sync_free_models.py) (`75` live models discovered, `11` synced aliases), stdlib-only [`huawei-health-sync/`](huawei-health-sync/README.md) telemetry pipeline, and `3.55 GiB -> 206.51 MB` SQLite `state.db` disaster recovery. |
-| **Governance & CI Safety Gates** | None. | [`AGENTS.md`](AGENTS.md) v4 single-SSOT constitution, `/xcute` 5-phase TDD pipeline ([`skills/operator/xcute/SKILL.md`](skills/operator/xcute/SKILL.md)), 3-job GitHub Actions CI (`test` + clean-clone `pytest` + `guards`), `secret-scan.sh`, `pii-review.py`, `695`-entry SHA-256 reconciliation manifest, `drift_check.sh`, and `23:55 / 00:25 / 01:55 MYT` nightly hygiene + autofix + watchdog loop. |
+| **Daily Multi-Channel Operator** | Chat seamlessly across WhatsApp, Telegram, Webapp, and Mobile with searchable cross-channel memory | `MEMORY.md` + `USER.md` + SQLite FTS5 (`session_search`) + `4h` idle / `4 AM` daily reset |
+| **Department Specialist Workspaces** | Separate groups for ops (`@system`), dev (`@dev`), R&D (`@rnd`), design (`@designer`), finance (`@account`), research (`@researcher`), and strictly isolated `@health` | Deny-by-default ingress; unknown/sandbox groups dropped with 10-char SHA-256 `chat_fp` only |
+| **24/7 Automation Reliability Workload** | Scheduled reminders, wearable cloud telemetry (`09:30 / 15:00 / 23:50 MYT`), and daily reporting | `11` of `13` active jobs run `no_agent: true` (`$0` token spend) with `.bak1/.bak2/.bak3` rotation |
+| **Hiring Manager / Senior Engineer** | Clone repo on a clean machine with zero keys and verify tests, guards, and architecture | Clean-clone `pytest tests -q`, `127` `unittest` cases, secret/PII scans, and `695/695` manifest check in `< 30s` |
 
 ---
 
-## Architecture & End-to-End Data Flow
+## 🛠️ What I Engineered vs. Upstream Runtime
 
-![Hermes: Multi-Channel Agent Harness & Operations Architecture](docs/assets/hermes-harness-architecture.png)
+> This repository extends, patches, hardens, and operates the open-source **[Nous Research Hermes Agent](https://github.com/NousResearch/hermes-agent)** (`v1.0.7`, MIT) rather than claiming to have written the base LLM loop from scratch.
 
-*Editable architecture diagram sources: [`docs/architecture/diagrams/hermes-system-architecture.mmd`](docs/architecture/diagrams/hermes-system-architecture.mmd), [`docs/architecture/diagrams/hermes-multi-agent-routing.mmd`](docs/architecture/diagrams/hermes-multi-agent-routing.mmd), and [`docs/architecture/diagrams/hermes-architecture.archify.yaml`](docs/architecture/diagrams/hermes-architecture.archify.yaml).*
+| Layer | Owned by Upstream (`NousResearch/hermes-agent v1.0.7`) | Engineered, Patched & Operated Here (`hermes-agent-personal_assistant`) | Key Code Links |
+| :--- | :--- | :--- | :--- |
+| **Core Runtime & Patches** | Python `3.14.9` CLI/gateway daemon, base SQLite schema, Webapp (`dist-webapp`), base Baileys bridge | `4` minimal SHA-256-pinned `v1.0.7` overlays (retired `8/13` legacy `v0.21.0` patches): fail-closed auxiliary middleware, goal resume reset, Baileys `7.0.1` pin, and on-disk `wa-version.json` reconnect hardening | [`hermes-v107-runtime-lock.json`](docs/reconciliation/hermes-v107-runtime-lock.json)<br/>[`patches/upstream-hermes/`](patches/upstream-hermes/README.md) |
+| **Multi-Agent Routing** | Native `gateway.multiplex_profiles`, `profile_routes`, and `pre_gateway_dispatch` hook interface | Fail-closed group registry, Pydantic v2 handoff broker, 4-step self-onboarding state machine, `department-router` plugin, `8` specialist `SOUL.md` personas, and idempotent profile provisioner (`28`-cmd allowlist, `external_dirs`, `4h` reset, `mtime_ns` health bridge) | [`router/`](router/) &middot; [`plugins/department-router/`](plugins/department-router/)<br/>[`sync_department_profiles.py`](scripts/sync_department_profiles.py) |
+| **Plugins, Hooks & Research** | Plugin loader interface, hook event bus, bundled default skills | `10` tracked custom plugins (`department-router`, `gemini-r6b3-guardrail`, `git-workflow-guard`, `google-workspace-commands`, `hybrid-web`, `lightclawbot`, `model-providers`, `nightly-git-closure`, `search-cascade`, `trafilatura`), clause-bound `med-auto-confirm` parser, `29` custom skills, `11`-key Tavily + DDGS cascade, `Agent Reach 1.6.2` (`uv`), and `context7` MCP | [`plugins/`](plugins/) &middot; [`hooks/med-auto-confirm/`](hooks/med-auto-confirm/handler.py)<br/>[`integrations/README.md`](integrations/README.md) |
+| **Ops, Telemetry & Cost** | None (upstream ships framework unit tests only) | Bearer-authenticated `health_check.py` (RAM + swap tracking, 6h dedup, Telegram HTML escape, Py `3.14` venv discovery), daily `05:15 MYT` `sync_free_models.py` (`75` live models, `11` aliases), stdlib-only `huawei-health-sync`, and `3.55 GiB` &rarr; `206.51 MB` SQLite recovery | [`scripts/health_check.py`](scripts/health_check.py)<br/>[`scripts/sync_free_models.py`](scripts/sync_free_models.py)<br/>[`huawei-health-sync/`](huawei-health-sync/README.md) |
+| **Governance & CI** | None | `AGENTS.md` v4 constitution, `/xcute` 5-phase TDD pipeline, 3-job GitHub Actions CI, `secret-scan.sh`, `pii-review.py`, `695`-entry SHA-256 manifest, `drift_check.sh`, and nightly `23:55 / 00:25 / 01:55 MYT` hygiene loop | [`AGENTS.md`](AGENTS.md) &middot; [`.github/workflows/ci.yml`](.github/workflows/ci.yml)<br/>[`scripts/guard/`](scripts/guard/) |
+
+---
+
+## 🏗️ Architecture & Data Flow
+
+### Runtime Request Lifecycle
+
+| Step | Stage | Exact Runtime Behavior | Implementation |
+| :---: | :--- | :--- | :--- |
+| **1** | **Ingress & Auth** | Messages arrive via loopback Baileys (`127.0.0.1:3000`, authenticated by `.bridge-token`), Telegram long polling, Caddy HTTPS Webapp (`:29800 -> :9120`), or scheduled cron triggers. | [`RUNBOOK.md`](RUNBOOK.md) |
+| **2** | **Fail-Closed Admission** | `pre_gateway_dispatch` checks WhatsApp group events against `mtime`-cached `~/.hermes/secrets/departments.local.yaml` (`chmod 600`, outside Git). Unknown/sandbox groups are dropped with a 10-char SHA-256 fingerprint only. | [`plugins/department-router/__init__.py`](plugins/department-router/__init__.py) |
+| **3** | **Profile Hydration** | Allowed groups route via native `v1.0.7` `gateway.profile_routes` into `~/.hermes/profiles/<dept>/` with isolated `SOUL.md`, `28`-cmd allowlist, `skills.external_dirs`, and `4h` idle / `4 AM` session reset. | [`scripts/sync_department_profiles.py`](scripts/sync_department_profiles.py) |
+| **4** | **Deterministic Hooks** | Before LLM reasoning, lifecycle hooks (e.g., `med-auto-confirm` bridged via `health-default-bridge` with `st_mtime_ns` hot-reload) parse structured clauses and execute atomic state writes. | [`hooks/med-auto-confirm/handler.py`](hooks/med-auto-confirm/handler.py) |
+| **5** | **Inference & Persistence** | Requests route across synced provider aliases (`sync_free_models.py`), tool calls obey `300s` HITL approval gates and SSRF guards, and transcripts persist to SQLite WAL/FTS5 (`state.db`). | [`scripts/sync_free_models.py`](scripts/sync_free_models.py) |
+
+<details>
+<summary><strong>📐 Expand Interactive Mermaid Diagram &amp; Editable Architecture Sources</strong></summary>
+
+<br/>
+
+Editable diagram sources tracked in this repository:
+- Full system flowchart: [`docs/architecture/diagrams/hermes-system-architecture.mmd`](docs/architecture/diagrams/hermes-system-architecture.mmd)
+- Multi-agent admission sequence: [`docs/architecture/diagrams/hermes-multi-agent-routing.mmd`](docs/architecture/diagrams/hermes-multi-agent-routing.mmd)
+- Archify layout specification: [`docs/architecture/diagrams/hermes-architecture.archify.yaml`](docs/architecture/diagrams/hermes-architecture.archify.yaml)
 
 ```mermaid
 flowchart TB
-    subgraph CH["1. Channel & Client Ingress"]
-        WA["WhatsApp Groups & DM<br/>Local Baileys 7.0.1 Bridge (127.0.0.1:3000)"]
+    subgraph Ingress["1. Multi-Channel Ingress"]
+        WA["WhatsApp Groups & DM<br/>Baileys 7.0.1 Loopback (Port 3000)"]
         TG["Telegram Bot API<br/>Admin & Alerts"]
-        WEB["Hermes Webapp (127.0.0.1:9120)<br/>Caddy HTTPS (:29800) + Mobile App"]
-        CLI["Local / SSH CLI & Cron Scheduler<br/>13 Active Jobs (11 no_agent)"]
+        WEB["Hermes Webapp (Port 9120)<br/>Caddy HTTPS (Port 29800) & Mobile App"]
+        CRON["Cron Scheduler & CLI<br/>13 Active Jobs (11 no_agent)"]
     end
 
-    subgraph GW["2. Fail-Closed Admission & Profile Multiplexer (hermes-gateway.service, v1.0.7 / Py 3.14.9)"]
-        DR["plugins/department-router<br/>pre_gateway_dispatch Hook<br/>(mtime-cached departments.local.yaml)"]
-        DENY["Fail-Closed Drop<br/>Unknown / Sandbox / Onboarding<br/>SHA-256 Fingerprint Log Only"]
-        MUX["Native v1.0.7 gateway.profile_routes<br/>8 Isolated Profiles + 28-Cmd Allowlist<br/>4h Idle / 4 AM Session Reset"]
+    subgraph Admission["2. Fail-Closed Admission & v1.0.7 Multiplexer"]
+        DR["plugins/department-router<br/>pre_gateway_dispatch Hook"]
+        DROP["Fail-Closed Skip<br/>Unknown, Sandbox, Onboarding<br/>10-char SHA-256 Fingerprint Only"]
+        MUX["gateway.profile_routes (v1.0.7)<br/>8 Isolated Specialist Profiles<br/>28-Cmd Allowlist, 4h Idle / 4 AM Reset"]
     end
 
-    subgraph CORE["3. Agent Execution, Deterministic Hooks & Research Tools"]
-        HOOKS["Lifecycle Hooks<br/>med-auto-confirm (clause-bound)<br/>health-default-bridge (mtime reload)"]
-        SKILLS["112 Skills (29 Custom) via external_dirs<br/>/xcute, /med-tracker, /diet-tracker"]
-        WEBSTACK["Research & Extraction Stack<br/>search-cascade (11-key Tavily + DDGS)<br/>hybrid-web (Trafilatura/Crawl4AI/Jina)<br/>Agent Reach 1.6.2 (uv) + context7 MCP"]
-        LLM["Multi-Provider LLM Router<br/>Codex OAuth / DeepSeek / GMI / Free Tiers<br/>scripts/sync_free_models.py (05:15 MYT)"]
+    subgraph Runtime["3. Agent Core, Hooks & Tooling (Python 3.14.9)"]
+        HOOKS["Deterministic Hooks<br/>med-auto-confirm (clause-bound)<br/>health-default-bridge (mtime_ns)"]
+        SKILLS["112 Skills (29 Custom)<br/>skills.external_dirs (/xcute, /med-tracker, /diet-tracker)"]
+        SEARCH["Research & Extraction Stack<br/>search-cascade (11-key Tavily + DDGS)<br/>hybrid-web (Trafilatura, Crawl4AI, Jina)<br/>Agent Reach 1.6.2 (uv) & context7 MCP"]
+        MODELS["Multi-Provider LLM Router<br/>Codex OAuth, DeepSeek, GMI, Free Tiers<br/>sync_free_models.py (05:15 MYT)"]
     end
 
-    subgraph STORE["4. Durable Memory & State Persistence"]
-        DB["SQLite WAL + FTS5 (state.db)<br/>60-Day Active Window (234 MB)<br/>341 Sessions / 26,913 Messages"]
-        MEM["Shared & Profile Memory<br/>MEMORY.md + USER.md + Profile SOUL.md"]
-        SEC["Private Secrets Outside Git<br/>~/.hermes/.env, secrets/departments.local.yaml<br/>~/secrets/huawei_tokens.json (chmod 600)"]
+    subgraph State["4. Persistence & Secret Boundary"]
+        SQLITE["SQLite WAL + FTS5 (state.db)<br/>60-Day Window (234 MB)<br/>341 Sessions, 26,913 Messages"]
+        MEM["Durable Memory<br/>MEMORY.md, USER.md, Profile SOUL.md"]
+        SECRETS["Private Secrets (Outside Git, chmod 600)<br/>~/.hermes/.env, departments.local.yaml<br/>~/secrets/huawei_tokens.json"]
     end
 
-    subgraph OPS["5. Independent Ops, Telemetry & Release Governance"]
-        HC["scripts/health_check.py (Linux Cron)<br/>Bridge Bearer Auth, RAM+Swap, 6h Dedup"]
-        HW["huawei-health-sync (09:30/15:00/23:50 MYT)<br/>Watch Fit 4 Pro -> Dynamic BMR/TDEE"]
-        CI["AGENTS.md v4 + Nightly Hygiene (23:55/00:25/01:55 MYT)<br/>3-Job CI + 695-Entry SHA-256 Manifest + drift=0"]
+    subgraph Ops["5. Independent Ops, Telemetry & CI Governance"]
+        HEALTH["scripts/health_check.py (Linux Cron)<br/>Bearer Auth, RAM+Swap, 6h Dedup"]
+        HUAWEI["huawei-health-sync (09:30, 15:00, 23:50 MYT)<br/>Watch Fit 4 Pro to Dynamic BMR/TDEE"]
+        GOV["AGENTS.md v4 Governance<br/>3-Job CI, 695-Entry SHA-256 Manifest<br/>drift_check.sh (drift=0), Nightly Hygiene"]
     end
 
     WA --> DR
     TG --> MUX
     WEB --> MUX
-    CLI --> MUX
-    DR -->|"Denied / Sandbox"| DENY
-    DR -->|"Active Department"| MUX
+    CRON --> MUX
+    DR -->|"Denied"| DROP
+    DR -->|"Allowed Active Dept"| MUX
     MUX --> HOOKS
     MUX --> SKILLS
-    MUX --> WEBSTACK
-    MUX --> LLM
-    MUX <--> DB
+    MUX --> SEARCH
+    MUX --> MODELS
+    MUX <--> SQLITE
     MUX <--> MEM
-    DR -.->|"Read-Only chmod 600"| SEC
-    HC -.->|"GET /health + Fallback Alert"| WA
-    HC -.->|"HTML-Escaped Fallback"| TG
-    HW -.->|"Atomic JSON"| MEM
-    CI -.->|"Hash-Checked Deploy + Drift Gate"| GW
+    DR -.->|"Read-Only"| SECRETS
+    HEALTH -.->|"GET /health & Alert"| WA
+    HEALTH -.->|"HTML-Escaped Alert"| TG
+    HUAWEI -.->|"Atomic JSON"| MEM
+    GOV -.->|"Hash-Checked Deploy"| Admission
 ```
 
-### Runtime Request Lifecycle
-
-1. **Ingress & Authentication:** Inbound messages enter through the local Baileys loopback bridge (`127.0.0.1:3000`, authenticated via per-session `.bridge-token`), Telegram long polling, Caddy-proxied HTTPS Webapp (`:29800 -> 127.0.0.1:9120`), or scheduled cron triggers.
-2. **Fail-Closed Group Admission (`pre_gateway_dispatch`):** Before any LLM prompt is constructed, `plugins/department-router/__init__.py` inspects WhatsApp group events against `~/.hermes/secrets/departments.local.yaml` (cached by `st_mtime_ns`, stored strictly outside Git with `chmod 600`). Unknown, disabled, onboarding, or sandbox groups are immediately dropped with only a 10-character SHA-256 chat fingerprint logged.
-3. **Profile Resolution & Context Hydration:** Allowed groups route via native `v1.0.7` `gateway.profile_routes` to their isolated profile home (`~/.hermes/profiles/<profile>/`) with dedicated `SOUL.md`, inherited `28`-command allowlist, `skills.external_dirs`, `4h` idle / `4 AM` reset policy, and shared or isolated memory boundaries.
-4. **Deterministic Hooks Before LLM Reasoning:** Lifecycle hooks (such as `hooks/med-auto-confirm/handler.py`, bridged into `health-specialist` via `health-default-bridge` with `st_mtime_ns` hot-reload) run deterministic parsers and atomic state updates before the model responds.
-5. **Model Execution & Persistence:** Inference routes across configured providers and synced aliases (`scripts/sync_free_models.py`), tool calls obey `300s` HITL approvals and SSRF guards, and transcripts persist to SQLite WAL/FTS5 (`state.db`).
+</details>
 
 ---
 
-## Live Multi-Agent Department Architecture
+## 🤖 Live Multi-Agent Department Router
 
-Instead of running 8 memory-hungry daemons on `1.9 GiB RAM`, Hermes implements **Logical On-Demand Department Residency (`DEC-008`)** using native `v1.0.7` profile multiplexing paired with deterministic Python routing modules (`router/registry.py`, `router/handoff.py`, `router/onboarding.py`) and idempotent provisioning (`scripts/sync_department_profiles.py`). Full decision record: [`docs/architecture/multi-agent-department-router-adr.md`](docs/architecture/multi-agent-department-router-adr.md).
+Instead of running 8 memory-hungry daemons on `1.9 GiB RAM`, Hermes implements **Logical On-Demand Department Residency (`DEC-008`)** behind deterministic Python modules ([`router/registry.py`](router/registry.py), [`router/handoff.py`](router/handoff.py), [`router/onboarding.py`](router/onboarding.py)) and [`plugins/department-router/`](plugins/department-router/). Full architecture decision record: **[`docs/architecture/multi-agent-department-router-adr.md`](docs/architecture/multi-agent-department-router-adr.md)**.
 
-| Department ID | Alias(es) | Isolated Profile (`config/profiles/`) | Approval & Isolation Policy | Status |
-| :--- | :--- | :--- | :--- | :--- |
-| `core_pm` | `@core`, `@hermes` | `profiles/core-pm` | `owner_direct_orchestrator` (depth `<= 2`) | **Live** |
-| `account_finance` | `@account`, `@finance-agent` | `profiles/account-expert` | `owner_confirm_external_write` | **Live** |
-| `hermes_system` | `@system`, `@system-agent`, `@ops` | `profiles/system-expert` | `auto_record_owner_approve_prod_change` | **Live** |
-| `rnd_ai` | `@rnd` | `profiles/rnd-specialist` | `owner_confirm_external_write` | **Live** |
-| `frontend_designer` | `@designer`, `@frontend` | `profiles/designer-specialist` | `owner_confirm_external_write` | **Live** |
-| `health_med` | `@health` | `profiles/health-specialist` | **`strict_isolated_health_no_cross_leak` (`max_handoff_depth: 0`, `allowed_target_departments: []`)** | **Live** |
-| `dev_issues` | `@dev` | `profiles/dev-specialist` | `auto_record_owner_approve_prod_change` | **Live** |
-| `researcher` | `@researcher` | `profiles/researcher-specialist` | `read_consult_only` (`max_handoff_depth: 1`) | **Live** |
-| `ai_random` | *(none)* | `profiles/sandbox` | `deny_all` (dropped at `pre_gateway_dispatch`) | **Denied (Fail-Closed)** |
-| `onboarding_candidate` | *(none)* | `profiles/onboarding-gate` | `onboarding_owner_only` (4-step `router/onboarding.py` state machine) | **Unit-Tested / Ready** |
+<div align="center">
+  <a href="docs/assets/hermes-multi-agent-routing.png">
+    <img src="docs/assets/hermes-multi-agent-routing.png" alt="Fail-Closed 8-Department WhatsApp Multiplexing & Isolation Architecture" width="100%"/>
+  </a>
+  <br/>
+  <sub><em>Live 8-department multiplexing topology with deny-by-default group admission, zero raw JID logging, and strict @health isolation.</em></sub>
+</div>
 
-### Security Invariants Enforced Across `router/` & `plugins/department-router/`
+<br/>
 
-- **Deny-by-Default Ingress:** Rejects unknown group JIDs, unset `${ENV}` placeholders, and any status other than `active` before prompt construction.
-- **Zero Raw JID Rule:** Pydantic v2 validators recursively scan `target_alias`, metadata, and nested `payload` dicts in `HandoffRequest` to block raw group or LID identifiers from entering LLM prompts or cross-department handoffs.
-- **Strict Health Isolation:** `health_med` enforces `allowed_target_departments: []` and `max_handoff_depth: 0`, preventing health context from leaking into non-health departments.
-- **Restart-Safe Idempotency & Approval Hold:** `HandoffBroker` hashes `sha256(source_message_id|origin|target|action)`, reloads persisted atomic JSON acks (`tmp -> fsync -> os.replace`) across restarts, blocks self-calls and `depth > 2`, and pauses sensitive actions (`prod_change`, `external_write`, `deploy`, `delete`) in `blocked_awaiting_owner_approval`.
+| Department ID | Alias(es) | Isolated Persona | Allowed Targets & Depth | Approval & Isolation Policy | Status |
+| :--- | :--- | :--- | :--- | :--- | :---: |
+| `core_pm` | `@core`, `@hermes` | [`core-pm/SOUL.md`](config/profiles/core-pm/SOUL.md) | All 7 specialists (`depth <= 2`) | `owner_direct_orchestrator` | **Live** |
+| `account_finance` | `@account`, `@finance-agent` | [`account-expert/SOUL.md`](config/profiles/account-expert/SOUL.md) | `hermes_system` (`depth <= 2`) | `owner_confirm_external_write` | **Live** |
+| `hermes_system` | `@system`, `@ops` | [`system-expert/SOUL.md`](config/profiles/system-expert/SOUL.md) | `dev_issues` (`depth <= 2`) | `auto_record_owner_approve_prod_change` | **Live** |
+| `rnd_ai` | `@rnd` | [`rnd-specialist/SOUL.md`](config/profiles/rnd-specialist/SOUL.md) | `hermes_system`, `dev_issues` (`depth <= 2`) | `owner_confirm_external_write` | **Live** |
+| `frontend_designer` | `@designer`, `@frontend` | [`designer-specialist/SOUL.md`](config/profiles/designer-specialist/SOUL.md) | `dev_issues` (`depth <= 2`) | `owner_confirm_external_write` | **Live** |
+| **`health_med`** | **`@health`** | [`health-specialist/SOUL.md`](config/profiles/health-specialist/SOUL.md) | **None (`depth = 0`)** | **`strict_isolated_health_no_cross_leak`** | **Live** |
+| `dev_issues` | `@dev` | [`dev-specialist/SOUL.md`](config/profiles/dev-specialist/SOUL.md) | `hermes_system` (`depth <= 2`) | `auto_record_owner_approve_prod_change` | **Live** |
+| `researcher` | `@researcher` | [`researcher-specialist/SOUL.md`](config/profiles/researcher-specialist/SOUL.md) | `rnd_ai` (`depth <= 1`) | `read_consult_only` | **Live** |
+| `ai_random` | *(none)* | `profiles/sandbox` | None (`depth = 0`) | `deny_all` (dropped at `pre_gateway_dispatch`) | **Denied** |
+| `onboarding_candidate` | *(none)* | `profiles/onboarding-gate` | None (`depth = 0`) | `onboarding_owner_only` (4-step [`onboarding.py`](router/onboarding.py)) | **CI Tested** |
 
----
+### Core Security Invariants (`router/` & `plugins/department-router/`)
 
-## Representative Workflows & Concrete Examples
-
-### Workflow A: Fail-Closed Multi-Department WhatsApp Dispatch
-1. A message arrives in an unapproved public group (`status: sandbox`).
-2. `plugins/department-router/__init__.py` resolves `chat_id` against `departments.local.yaml`, receives `RoutingDeniedError(reason="sandbox_denied")`, logs `chat_fp=<10-char-sha256>` (never the raw JID), and returns `{"action": "skip"}`. Zero LLM tokens are consumed.
-3. A message arrives in the authorized `@system` group. The plugin returns `{"action": "allow"}`, `gateway.profile_routes` loads `profiles/system-expert`, injects `config/profiles/system-expert/SOUL.md` plus the inherited `28`-command allowlist and `external_dirs` skills (`/xcute`), and executes inside that isolated session namespace.
-
-### Workflow B: Deterministic Clause-Bound Multi-Timestamp Parsing (`hooks/med-auto-confirm/handler.py`)
-When a single WhatsApp message reports multiple events with different timestamps (for example, a fasting meal timestamp alongside a separate confirmation timestamp such as `"makan 1.30pm ... cc jam 3.15pm"`):
-1. Naive whole-message regexes previously captured the first timestamp (`13:30`) instead of the target clause (`15:15`) or misread colloquial 12-hour Malay times.
-2. `_extract_med_clause_text()` isolates the target event clause before parsing, preserves compact formats (`jam 610`), bare colloquial hours (`jam 4`), and explicit AM/PM (`jam 3.15pm`), and fails closed (`HOLD`) on ambiguous multi-item messages rather than silently corrupting state.
-3. Verified across `73/73` CI integration tests and `22/22` dedicated unit/regression tests (`hooks/med-auto-confirm/test_med_auto_confirm.py`).
-
-### Workflow C: Source-First Release & Nightly Hygiene Governance (`AGENTS.md` v4)
-1. Changes are developed on the sole SSOT repository (`/home/ubuntu/hermes-agent-personal_assistant-work`) using `/xcute` TDD slices.
-2. Before PR publication, all 5 local guards run: `secret-scan.sh --tree`, `pii-review.py --diff`, `manifest_recompute.py`, `manifest-validate.sh` (`695/695`), and `run_contract_tests.sh`.
-3. GitHub Actions verifies all 3 parallel jobs (`test`, `pytest`, `guards`); squash-merge to `main` requires explicit exact-SHA approval (`APPROVE RELEASE <full-sha>`).
-4. Runtime deployment runs hash-checked `scripts/deploy_hermes_runtime.py` followed by `scripts/monitor/drift_check.sh` (`drift=0`). Every night at `23:55 MYT`, `scripts/nightly_git_hygiene.py` audits git delta, guards, and stale branches, followed by bounded `nightly-autofix-30m` (`00:25 MYT`) and the `01:55 MYT` closure watchdog.
-
----
-
-## Project Evolution & Key Engineering Decisions
-
-| Period | Milestone | Concrete Engineering Change |
+| Security Invariant | Enforcement Mechanism | Automated Test Proof |
 | :--- | :--- | :--- |
-| **June 2026** | Initial WSL2 Prototype | Built local WhatsApp Baileys + Telegram dual-channel assistant on Windows 11 WSL2, validated cross-platform shared memory (`MEMORY.md` + `USER.md`), and established zero-cost DDGS search. |
-| **July 2026** | Ubuntu 24.04 VPS Migration | Migrated from WSL2 to an always-on `1.9 GiB RAM` Singapore VPS (`~$10.08/yr`) under `systemd`, added `hybrid-web` (`Trafilatura` + `Crawl4AI`), `11`-key Tavily rotation, and deterministic safety-chain engine (`scripts/med_chain/`). |
-| **Aug - Nov 2026** | Single-SSOT Governance (`AGENTS.md` v4) & Wearable Sync | Consolidated branch sprawl into one SSOT repo with `695`-entry SHA-256 reconciliation manifest, nightly hygiene/autofix/watchdog crons, and stdlib-only [`huawei-health-sync/`](huawei-health-sync/README.md) with workout reconstruction and dynamic BMR/TDEE. |
-| **Early Dec 2026** | Baileys `7.0.1` Soak, Clean-Clone CI & Router Slice v1 | Upgraded Baileys to `7.0.1` with single-flight reconnect and on-disk `wa-version.json` pin (`58.4h` soak, `0` `401` revocations); achieved clean-clone `pytest` green in CI (`PR #72`, `#76`); shipped standalone `router/` Slice v1 (`PR #75`, `18/18` security tests). |
-| **16 Dec 2026** | SQLite `state.db` Incident Recovery (`C-01`) | Recovered from `3.55 GiB` unbounded DB corruption via MD5-verified Google Drive cold backup and clean 60-day rebuild (`206.51 MB`, `94.3%` size reduction, `PRAGMA integrity_check = ok`). |
-| **19 Dec 2026** | Upstream Upgrade to `v1.0.7` (Python `3.14.9`) & Live 8-Dept Multiplexing | Audited 13 `v0.21.0` patches in staging, retired 8 obsolete patches, rebased 4 surgical overlays (`PR #79`), enabled Webapp `:9120` behind Caddy `:29800` + Mobile App, and wired live 8-profile routing + `department-router` plugin (`PR #80`, `#81`, `#82`). |
-| **21 Dec 2026** | Post-v1.0.7 Hardening & Zero-Drift Reconciliation (`PR #83`) | Shipped clause-bound multi-clock parser, 8-profile config/allowlist/`external_dirs` inheritance, `4h` idle / `4 AM` session reset (`hermes-session-reset-policy`), `Agent Reach 1.6.2` (`uv`), daily `05:15 MYT` `sync_free_models.py`, and achieved `drift_check.sh` PASS (`drift=0`). |
-
-### Design Decisions, Alternatives & Trade-Offs
-
-| Decision | Chosen Approach | Alternative(s) Rejected | Concrete Engineering Trade-Off |
-| :--- | :--- | :--- | :--- |
-| **Multi-Agent Topology (`DEC-008`)** | Single gateway process + native `v1.0.7` `profile_routes` + fail-closed `pre_gateway_dispatch` plugin | 8 separate Docker/systemd worker daemons | Fits comfortably inside `1.9 GiB RAM` (`~718 MB` available) with strict per-profile isolation, at the cost of sharing one host process restart boundary. |
-| **WhatsApp Transport** | Local Node.js Baileys `7.0.1` loopback bridge (`127.0.0.1:3000`) + disk `wa-version.json` pin | Official Meta WhatsApp Cloud API / Twilio BSP | `$0` messaging cost and personal group support, trading off unofficial protocol risk (mitigated via single-flight backoff, version pinning, and Telegram alert fallback). |
-| **Upstream Customization Strategy** | `4` SHA-256-pinned `.patch` overlays on top of untouched upstream `v1.0.7` (`hermes-v107-runtime-lock.json`) | Long-lived Git fork merging upstream history | Keeps upgrades clean (`8/13` patches dropped cleanly during `v0.21.0 -> v1.0.7`) and prevents merge-history pollution in the personal SSOT repo. |
-| **Deterministic Automation vs. LLM Agents** | `no_agent: true` cron scripts + regex/state hooks (`med-auto-confirm`, `huawei-health-sync`, `health_check.py`) | LLM-driven cron prompts for every tick | Eliminates token burn (`$0`) and hallucinated timestamps on critical schedules, requiring explicit unit tests when natural-language edge cases evolve. |
-| **Context Storage Today vs. Future** | SQLite WAL/FTS5 (`60`-day active window) + compact `MEMORY.md` / `USER.md` | Running a heavy vector DB or OpenViking daemon on the `1.9 GiB` VPS now | Preserves RAM headroom (`~718 MB` free) and zero extra service failure modes; defers `volcengine/OpenViking` progressive `L0/L1/L2` context tiering until larger host RAM or sidecar capacity is warranted. |
+| **Deny-by-Default Ingress** | Rejects unknown JIDs, missing config files, unset `${ENV}` placeholders, and any status other than `active` before prompt creation. | [`tests/test_router.py`](tests/test_router.py) &middot; [`tests/plugins/test_department_router_plugin.py`](tests/plugins/test_department_router_plugin.py) |
+| **Zero Raw JID Rule** | Pydantic v2 recursive validators block raw group/LID identifiers inside `target_alias`, metadata, and nested payloads; skip logs emit only a 10-char SHA-256 `chat_fp`. | [`router/handoff.py`](router/handoff.py) &middot; [`plugins/department-router/__init__.py`](plugins/department-router/__init__.py) |
+| **Strict Health Boundary** | `health_med` locks `allowed_target_departments: []` and `max_handoff_depth: 0`, using a non-invasive `health-default-bridge` hook with `st_mtime_ns` hot-reload. | [`scripts/sync_department_profiles.py`](scripts/sync_department_profiles.py) |
+| **Restart-Safe Idempotency & Approval Hold** | Computes a deterministic `sha256` key per handoff, reloads persisted atomic JSON acks across restarts, blocks self-calls/`depth > 2`, and pauses sensitive writes (`prod_change`, `deploy`, `delete`) for owner approval. | [`router/handoff.py`](router/handoff.py) &middot; [`tests/test_router.py`](tests/test_router.py) |
 
 ---
 
-## Technology Stack & Component Responsibilities
+## ⚙️ Workflows & Governance Pipeline
 
-| Layer | Technology / Version | Responsibility | Rationale |
+<div align="center">
+  <a href="docs/assets/hermes-governance-ci-pipeline.png">
+    <img src="docs/assets/hermes-governance-ci-pipeline.png" alt="AGENTS.md v4 Single-SSOT Release and Nightly Hygiene Pipeline" width="100%"/>
+  </a>
+  <br/>
+  <sub><em>Source-first /xcute TDD workflow, 5 local guards, 3-job GitHub Actions CI, exact-SHA release promotion, and nightly 23:55 / 00:25 / 01:55 MYT governance loop.</em></sub>
+</div>
+
+<br/>
+
+### Representative Real-World Workflows
+
+| Workflow | Trigger & Failure Risk | Deterministic Mechanism | Verified Evidence |
 | :--- | :--- | :--- | :--- |
-| **Core Agent Runtime** | Nous Research Hermes `v1.0.7` (Python `3.14.9`) | Gateway event loop, tool dispatch, profile multiplexing, Webapp (`:9120`), Mobile connector | Model-agnostic, MIT-licensed harness with native `pre_gateway_dispatch` and multi-profile routing |
-| **Messaging & Reverse Proxy** | Baileys `7.0.1` (Node.js loopback `:3000`), `python-telegram-bot 22.8`, Caddy (`:29800`) | WhatsApp group/DM transport, Telegram admin/alerts, HTTPS TLS termination for Webapp & Mobile App | Zero paid messaging APIs; loopback-only internal ports (`:3000`, `:9120`) behind authenticated Caddy reverse proxy |
-| **Routing & Validation** | Python `3.12+` / `3.14.9`, Pydantic v2, PyYAML | Fail-closed group registry (`router/registry.py`), handoff policy broker (`router/handoff.py`), onboarding state machine (`router/onboarding.py`) | Strong schema validation and recursive Zero-Raw-JID enforcement before any LLM sees inbound data |
-| **Memory & State** | SQLite WAL + FTS5 (`state.db`), Markdown buffers (`MEMORY.md`, `USER.md`), atomic JSON | 60-day full-text searchable transcripts, cross-channel durable profile, crash-safe automation state | Zero external database server RAM overhead on a `1.9 GiB` host |
-| **Web Research & MCP** | `search-cascade` (11-key Tavily + DDGS), `hybrid-web` (`Trafilatura` + `Crawl4AI` + Jina), `Agent Reach 1.6.2` (`uv 0.14.0`), `context7` MCP | Cost-efficient search failover, static vs. JS web extraction, read-only official library docs | Avoids paying for single-vendor scraping while keeping Playwright memory leaks bounded |
-| **Model Providers** | OpenAI Codex OAuth, DeepSeek V4.1, GMI Cloud, OpenRouter / free tiers (`scripts/sync_free_models.py`) | Primary reasoning, fast low-cost fallback, automated daily `05:15 MYT` alias discovery & dead-OAuth repair | Prevents silent outages when free-tier model slugs rotate or OAuth tokens expire |
-| **CI, Testing & Governance** | GitHub Actions, `pytest >= 8.0`, `unittest`, Bash/Python guards, SHA-256 manifest | 3-job automated CI (`test`, `pytest`, `guards`), secret/PII gating, `695`-file drift detection | Guarantees clean-clone reproducibility and prevents unreviewed runtime mutations |
+| **A. Fail-Closed Group Dispatch** | Inbound WhatsApp message from an unapproved or public group (`status: sandbox`) risking prompt injection or token burn | `department-router` returns `{"action": "skip"}`, logs `chat_fp` only (`0` LLM tokens); authorized `@system` loads isolated `SOUL.md` + `28`-cmd allowlist + `/xcute` | [`plugins/department-router/__init__.py`](plugins/department-router/__init__.py)<br/>`8/8` live WhatsApp pings |
+| **B. Clause-Bound Multi-Clock Parser** | Single message containing multiple timestamps (e.g., meal time + confirmation time like `"makan 1.30pm ... cc jam 3.15pm"`) previously grabbed the wrong clock | `_extract_med_clause_text()` isolates target clause, preserves compact (`jam 610`), bare (`jam 4`), and AM/PM (`jam 3.15pm`) formats, and fails closed (`HOLD`) on ambiguity | [`hooks/med-auto-confirm/handler.py`](hooks/med-auto-confirm/handler.py)<br/>`73/73` CI + `22/22` unit tests |
+| **C. Source-First Release & Nightly Loop** | Unmanaged hotfixes on live VPS creating config drift or leaking secrets into public Git | `/xcute` TDD &rarr; 5 local guards &rarr; 3-job CI &rarr; `APPROVE RELEASE <full-sha>` &rarr; hash-checked `deploy_hermes_runtime.py` &rarr; `drift_check.sh` (`drift=0`) + nightly `23:55 / 00:25 / 01:55 MYT` loop | [`AGENTS.md`](AGENTS.md)<br/>[`docs/git_workflow.md`](docs/git_workflow.md) |
 
 ---
 
-## Measured Operational Benchmarks & Evidence
+## 🕰️ Project Evolution, Decisions & Tech Stack
 
-All metrics below are directly measured on this repository or the live Ubuntu 24.04 VPS (`VM-0-17-ubuntu`), with exact scope and date labeled:
+### Milestone Timeline (June - December 2026)
 
-| Metric / Verification | Measured Result | Scope & Evidence Source |
+| Date | Milestone | Concrete Engineering Outcome |
 | :--- | :--- | :--- |
-| **SQLite `state.db` Recovery (`2026-12-16`)** | `3.55 GiB -> 206.51 MB` (**`94.3%` reduction**); currently `234 MB` (`341` sessions, `26,913` messages in 60-day active window; `1,983+` cumulative pre-rebuild) | Live `PRAGMA integrity_check = ok` + MD5-verified Google Drive cold backup (`e3b44e6f...`) |
-| **Live VPS Resource Footprint (`2026-12-21`)** | `1.9 GiB` total RAM (`~718 MB` available, `310 MiB` swap used), `40 GB` disk (`6.0 GB` free / `85%` used) running 4/4 platforms + 8 profiles + Caddy + Webapp | Direct read-only `free -h`, `df -h`, and `systemctl --user status hermes-gateway.service` |
-| **Baileys `7.0.1` Stability Soak (`2026-12-04`)** | **`58.4 hours`** continuous soak through natural `503` and `428` reconnects with **`0` `401` session revocations**; `22/22` reconnect unit tests passing | [`patches/upstream-hermes/README.md`](patches/upstream-hermes/README.md) (`2026-12-04_whatsapp-bridge-baileys-701.patch`) |
-| **Huawei Health Workout Calibration (`2026-11-16`)** | `322.2 kcal` reconstructed vs. `325 kcal` official Huawei Health mobile app (**`0.86%` variance** on 70-min indoor cycle @ `59.0 kg`) | [`huawei-health-sync/README.md`](huawei-health-sync/README.md) (`tests/huawei/test_workout_attribution.py`) |
-| **Daily Free-Model Discovery (`2026-12-21`)** | **`75` live models discovered** (`gmi: 73`, `deepseek: 2`), **`11` aliases synced** across root + all 8 isolated profiles, dead Nous OAuth aliases auto-repaired | [`scripts/sync_free_models.py`](scripts/sync_free_models.py) (`05:15 MYT` cron) |
-| **SSOT-to-Runtime Drift (`2026-12-21`)** | **`drift=0` PASS** across all managed runtime paths + `695/695` SHA-256 manifest validation | `bash scripts/monitor/drift_check.sh` + `scripts/guard/manifest-validate.sh` |
-| **Automated Test Gates (`2026-12-21`)** | `32` med-chain unit + `73` med-chain integration + `22` clause-bound parser unit (`127` unittest cases) + full clean-clone `pytest` suite (`0` collection errors) + `3/3` CI jobs green | `.github/workflows/ci.yml` (`main @ 4c215b5ade`) |
+| **Jun 2026** | Initial WSL2 Prototype | Built dual-channel WhatsApp Baileys + Telegram assistant on Windows 11 WSL2, verified cross-platform shared memory (`MEMORY.md` + `USER.md`) and `$0` DDGS search. |
+| **Jul 2026** | Ubuntu 24.04 VPS Migration | Migrated to always-on `1.9 GiB RAM` Singapore VPS (`~$10.08/yr`) under `systemd`, added `hybrid-web`, `11`-key Tavily rotation, and deterministic safety-chain engine ([`scripts/med_chain/`](scripts/med_chain/)). |
+| **Aug - Nov 2026** | Single-SSOT Governance & Wearable Sync | Consolidated branch sprawl into one SSOT repo with `695`-entry SHA-256 manifest, nightly hygiene/autofix/watchdog loop, and stdlib-only [`huawei-health-sync/`](huawei-health-sync/README.md). |
+| **Early Dec 2026** | Baileys `7.0.1` Soak, Clean-Clone CI & Router v1 | Verified `58.4h` Baileys soak (`0` `401` revocations), achieved clean-clone `pytest` green in CI (`PR #72`, `#76`), and shipped standalone `router/` Slice v1 (`PR #75`, `18/18` security tests). |
+| **16 Dec 2026** | SQLite `state.db` Recovery (`C-01`) | Recovered from `3.55 GiB` unbounded DB corruption via MD5-verified Google Drive backup and clean 60-day rebuild (`206.51 MB`, **`94.3%` reduction**, `PRAGMA integrity_check = ok`). |
+| **19 Dec 2026** | Upstream `v1.0.7` (`Py 3.14.9`) & Live 8-Dept Multiplexing | Audited `13` legacy patches in staging, retired `8`, rebased `4` overlays (`PR #79`), enabled Webapp `:9120` behind Caddy `:29800` + Mobile App, and wired live 8-profile routing (`PR #80-#82`). |
+| **21 Dec 2026** | Post-v1.0.7 Hardening & Portfolio Hygiene (`PR #83`, `#84`) | Shipped clause-bound parser, 8-profile allowlist/`external_dirs`/`4h` reset inheritance, `Agent Reach 1.6.2`, daily `sync_free_models.py`, `drift=0` reconciliation, and full public hygiene sweep. |
 
-### Visual Operational Proof (Sanitized Captures)
+### Key Architecture Decisions & Trade-Offs
 
-> *Note: The three operational screenshots below were captured during the Dec 2026 Tier 1 release baseline; refreshed `v1.0.7` Webapp/Mobile and 8-department live captures are tracked in the screenshot refresh checklist.*
+| Decision | Chosen Approach | Rejected Alternative(s) | Concrete Trade-Off |
+| :--- | :--- | :--- | :--- |
+| **Multi-Agent Topology (`DEC-008`)** | Single gateway + native `v1.0.7` `profile_routes` + fail-closed plugin | 8 separate Docker/systemd worker daemons | Fits in `1.9 GiB RAM` (`718 MiB` free) with per-profile isolation; shares one host process restart boundary. |
+| **WhatsApp Transport** | Local Baileys `7.0.1` loopback (`127.0.0.1:3000`) + disk `wa-version.json` pin | Meta WhatsApp Cloud API / Twilio BSP | `$0` fees and personal group support; carries unofficial protocol risk mitigated by single-flight backoff, pinning, and Telegram alert fallback. |
+| **Upstream Customization** | `4` SHA-256-pinned `.patch` overlays on untouched `v1.0.7` | Long-lived Git fork merging upstream commits | Keeps upstream upgrades clean (`8/13` patches cleanly dropped in `v0.21.0 -> v1.0.7`) with zero upstream commit noise in SSOT. |
+| **Deterministic vs. LLM Crons** | `11/13` active jobs run `no_agent: true` Python scripts & hooks | LLM prompts on every scheduled tick | `$0` token spend and zero hallucinated timestamps; requires explicit unit tests as natural-language edge cases evolve. |
+| **Context Storage Horizon** | SQLite WAL/FTS5 (`60`-day window) + `MEMORY.md` / `USER.md` | Always-on vector DB or OpenViking daemon on `1.9 GiB` VPS | Preserves `718 MiB` RAM headroom and simple backups; defers `volcengine/OpenViking` `L0/L1/L2` tiering until larger host memory is available. |
 
-#### 1. GitHub Actions CI & Security Gates (`test` + `pytest` + `guards` Green on `main`)
-![GitHub Actions CI & Security Gates](docs/assets/screenshot-ci-actions-green.png)
+### Technology Stack
 
-#### 2. Clean-Clone Reproducibility & 5-Guard Release Gate
-![Clean-Clone Pytest and 5-Guard Verification](docs/assets/screenshot-clean-clone-pytest.png)
-
-#### 3. Live 24/7 VPS Operations, Schedule & Governance Telemetry (Sanitized)
-![Sanitized Live VPS Operations & Governance Telemetry](docs/assets/screenshot-ops-governance-telemetry.png)
+| Layer | Technology / Version | Responsibility |
+| :--- | :--- | :--- |
+| **Core Agent Runtime** | Nous Research Hermes `v1.0.7` (`Python 3.14.9`) | Gateway event loop, tool dispatch, profile multiplexing, Webapp (`:9120`), Mobile connector |
+| **Messaging & TLS Proxy** | Baileys `7.0.1` (`:3000`), `python-telegram-bot 22.8`, Caddy (`:29800`) | WhatsApp group/DM transport, Telegram admin/alerts, authenticated HTTPS termination |
+| **Routing & Validation** | Python `3.12+` / `3.14.9`, Pydantic v2, PyYAML | Fail-closed [`registry.py`](router/registry.py), [`handoff.py`](router/handoff.py), [`onboarding.py`](router/onboarding.py) |
+| **Memory & Persistence** | SQLite WAL + FTS5 (`state.db`), Markdown buffers, atomic JSON | 60-day searchable transcripts, cross-channel durable memory, crash-safe automation state |
+| **Web Research & MCP** | `search-cascade` (11-key Tavily + DDGS), `hybrid-web` (`Trafilatura`/`Crawl4AI`/`Jina`), `Agent Reach 1.6.2` (`uv`), `context7` MCP | Multi-backend failover search, low-RAM web extraction, read-only up-to-date library docs |
+| **Model Providers** | Codex OAuth, DeepSeek V4.1, GMI Cloud, free tiers ([`sync_free_models.py`](scripts/sync_free_models.py)) | Daily `05:15 MYT` model discovery, `11` synced aliases across 8 profiles, auto-repair of dead OAuth aliases |
+| **CI & Governance** | GitHub Actions, `pytest >= 8.0`, `unittest`, Bash/Python guards, SHA-256 manifest | 3-job CI (`test`, `pytest`, `guards`), secret/PII gating, `695`-entry drift detection |
 
 ---
 
-## Testing Strategy & Clean-Clone Verification
+## 📊 Measured Benchmarks & Visual Proof
 
-### Clone & Verify in 30 Seconds
+All numbers below are directly measured on this repository or the live Ubuntu 24.04 VPS (`2026-12-21`), with exact provenance linked:
 
-Any reviewer can clone this repository on a fresh Linux, macOS, or Windows machine (no VPS runtime, private config, or API keys required) and run the full standalone test and governance suites:
+| Metric / Verification | Measured Result | Scope & Evidence Link |
+| :--- | :--- | :--- |
+| **SQLite `state.db` Recovery** | `3.55 GiB` &rarr; `206.51 MB` (**`-94.3%`**); live `234 MB` (`341` sessions / `26,913` msgs in 60-day window; `1,983+` pre-rebuild) | Live `PRAGMA integrity_check = ok` + MD5 Drive backup (`2026-12-16`) |
+| **Live VPS Footprint** | `718 MiB` RAM free on `1.9 GiB` total (`310 MiB` swap), `6.0 GB` disk free (`85%` used) running 4/4 platforms + 8 profiles + Caddy | Read-only `free -h`, `df -h`, `systemctl --user status` (`2026-12-21`) |
+| **Baileys `7.0.1` Soak** | **`58.4 hours`** continuous uptime through natural `503`/`428` reconnects with **`0` `401` revocations** (`22/22` reconnect tests) | [`patches/upstream-hermes/README.md`](patches/upstream-hermes/README.md) (`2026-12-04`) |
+| **Huawei Workout Math** | `322.2 kcal` reconstructed vs. `325 kcal` official Huawei Health app (**`0.86%` variance**, 70-min indoor cycle @ `59.0 kg`) | [`huawei-health-sync/README.md`](huawei-health-sync/README.md) (`2026-11-16`) |
+| **Daily Free-Model Sync** | **`75` live models discovered** (`gmi: 73`, `deepseek: 2`), **`11` aliases synced** across root + 8 profiles, dead Nous aliases repaired | [`scripts/sync_free_models.py`](scripts/sync_free_models.py) (`05:15 MYT` cron) |
+| **SSOT Drift & Manifest** | **`drift=0` PASS** across all managed runtime paths + **`695/695`** SHA-256 source-coverage manifest validation | [`scripts/monitor/drift_check.sh`](scripts/monitor/drift_check.sh) &middot; [`scripts/guard/manifest-validate.sh`](scripts/guard/manifest-validate.sh) |
+| **Automated Test Suites** | `32` unit + `73` integration + `22` clause-bound parser (`127` `unittest`) + standalone clean-clone `pytest` (`0` collection errors) + `3/3` CI green | [`.github/workflows/ci.yml`](.github/workflows/ci.yml) |
+
+### Visual Proof Gallery (Sanitized Captures & Live Runtime Telemetry)
+
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <a href="docs/assets/hermes-v107-live-telemetry.png"><img src="docs/assets/hermes-v107-live-telemetry.png" alt="Hermes v1.0.7 Live Runtime Telemetry Snapshot" width="100%"/></a><br/>
+      <sub><strong>1. Live v1.0.7 Runtime &amp; Guard Telemetry (Dec 21, 2026)</strong><br/>Read-only VPS probe: Python 3.14.9, 8/8 profiles, 234 MB clean DB, <code>drift=0</code>.</sub>
+    </td>
+    <td width="50%" align="center">
+      <a href="docs/assets/screenshot-ci-actions-green.png"><img src="docs/assets/screenshot-ci-actions-green.png" alt="GitHub Actions 3-Job CI Green" width="100%"/></a><br/>
+      <sub><strong>2. GitHub Actions 3-Job CI Matrix (<code>test</code> + <code>pytest</code> + <code>guards</code>)</strong><br/>Automated secret-scan, PII diff screen, 695-file manifest &amp; clean-clone suite.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <a href="docs/assets/screenshot-clean-clone-pytest.png"><img src="docs/assets/screenshot-clean-clone-pytest.png" alt="Clean-Clone Pytest and 5-Guard Verification" width="100%"/></a><br/>
+      <sub><strong>3. Clean-Clone Reproducibility &amp; 5-Guard Gate</strong><br/>Zero API keys or VPS access required to run standalone <code>pytest</code> and guards.</sub>
+    </td>
+    <td width="50%" align="center">
+      <a href="docs/assets/screenshot-ops-governance-telemetry.png"><img src="docs/assets/screenshot-ops-governance-telemetry.png" alt="Sanitized Live VPS Operations and Governance Telemetry" width="100%"/></a><br/>
+      <sub><strong>4. 24/7 VPS Operations, Cron &amp; Governance Capture</strong><br/>Sanitized operational proof of scheduler discipline, backup rotation, and uptime.</sub>
+    </td>
+  </tr>
+</table>
+
+---
+
+## 🧪 Clone & Verify in 30 Seconds
+
+Any reviewer can clone this repository on a fresh Linux, macOS, or Windows machine (no VPS runtime, private secrets, or API keys required) and run the full standalone test and governance suites:
 
 ```bash
 git clone https://github.com/amirulhazym/hermes-agent-personal_assistant.git
@@ -260,101 +329,94 @@ bash scripts/guard/secret-scan.sh --tree
 bash scripts/guard/manifest-validate.sh docs/reconciliation/v3-source-coverage-manifest.json HEAD
 ```
 
-### How Hermetic Test Isolation Works (`tests/conftest.py`)
+### 3-Job GitHub Actions CI Matrix ([`.github/workflows/ci.yml`](.github/workflows/ci.yml))
 
-- **Clean-Clone Collection Policy:** `28` upstream `NousResearch/hermes-agent` overlay test paths (`UPSTREAM_FRAMEWORK_TEST_PATHS`) are excluded by default on standalone clones so `pytest tests -q` passes with zero external checkout. Pass `--include-framework-tests` (or set `HERMES_INCLUDE_FRAMEWORK_TESTS=1`) when testing against a mounted upstream runtime.
-- **Credential & Environment Isolation:** `_hermetic_environment` automatically strips credential-shaped env vars (`*_API_KEY`, `*_TOKEN`, `*_SECRET`, etc.), redirects `HERMES_HOME` to a per-test `tmp_path`, pins `TZ=UTC` / `LANG=C.UTF-8` / `PYTHONHASHSEED=0`, and disables AWS IMDS lookups.
-- **Live-System Signal Guard (`_live_system_guard`):** Intercepts `os.kill`, `os.killpg`, `subprocess.*`, `os.system`, and `asyncio.create_subprocess_*` during tests so an unmocked test can never accidentally send `SIGTERM` or `systemctl restart` to the live `hermes-gateway.service`.
-
-### 3-Job GitHub Actions CI Matrix (`.github/workflows/ci.yml`)
-
-| CI Job | Runner | Commands Enforced | Gate Purpose |
+| CI Job | Runner | Enforced Checks | Gate Purpose |
 | :--- | :--- | :--- | :--- |
-| **`test`** | `ubuntu-latest` (Python `3.12`) | `32` med-chain unit + `73` isolated integration `unittest` + `py_compile` + `bash -n` syntax checks | Deterministic safety-chain & hook regression gate |
-| **`pytest`** | `ubuntu-latest` (Python `3.12`) | `pip install -r requirements-test.txt && pytest tests -q` | Clean-clone portability across router, onboarding, plugin, scripts, reconciliation, and guard suites |
+| **`test`** | `ubuntu-latest` (`Py 3.12`) | `32` med-chain unit + `73` integration `unittest` + `py_compile` + `bash -n` | Deterministic safety-chain & hook regression gate |
+| **`pytest`** | `ubuntu-latest` (`Py 3.12`) | `pip install -r requirements-test.txt && pytest tests -q` | Clean-clone portability across router, onboarding, plugins, scripts, docs & guards |
 | **`guards`** | `ubuntu-latest` | `secret-scan.sh --tree`, `pii-review.py --diff`, `manifest_recompute.py`, `manifest-validate.sh` (`695/695`) | Blocks secrets, email/phone PII leaks, and unrecorded manifest drift |
+
+<details>
+<summary><strong>🛡️ How Hermetic Test Isolation Prevents Live-System Accidents (<code>tests/conftest.py</code>)</strong></summary>
+
+<br/>
+
+- **Clean-Clone Collection Policy:** `28` upstream `NousResearch/hermes-agent` overlay test paths (`UPSTREAM_FRAMEWORK_TEST_PATHS`) are excluded by default so `pytest tests -q` stays green without an external framework checkout. Opt in with `--include-framework-tests` or `HERMES_INCLUDE_FRAMEWORK_TESTS=1`.
+- **Credential & Environment Stripping:** `_hermetic_environment` unsets all credential-shaped env vars (`*_API_KEY`, `*_TOKEN`, `*_SECRET`), isolates `HERMES_HOME` to `tmp_path`, pins `TZ=UTC` / `LANG=C.UTF-8` / `PYTHONHASHSEED=0`, and disables AWS IMDS lookups.
+- **Live-System Signal Guard (`_live_system_guard`):** Intercepts `os.kill`, `os.killpg`, `subprocess.*`, `os.system`, and `asyncio.create_subprocess_*` so an unmocked test can never send `SIGTERM` or `systemctl restart` to a live `hermes-gateway.service`.
+
+</details>
 
 ---
 
-## Security, Privacy, Deployment & Operating Costs
+## 🔒 Security, Deployment & Cost
 
 ### 7-Layer Defense-in-Depth Security Model
 
-| Layer | Enforcement Mechanism | Verification Surface |
-| :--- | :--- | :--- |
-| **1. Channel & Group Admission** | Fail-closed `plugins/department-router/` (`pre_gateway_dispatch`) + platform user allowlists | `tests/test_router.py`, `tests/plugins/test_department_router_plugin.py` |
-| **2. Zero Raw JID Isolation** | Pydantic v2 recursive validators reject group/LID strings in handoffs; logs emit 10-char SHA-256 fingerprints only | `router/handoff.py`, `plugins/department-router/__init__.py` |
-| **3. Execution & Command Controls** | `28`-command inherited `command_allowlist`, `300s` HITL approval gates, SSRF RFC 1918/loopback blocks | `scripts/sync_department_profiles.py`, runtime `config.yaml` |
-| **4. Secret & State Separation** | Private `.env`, `departments.local.yaml`, and `~/secrets/huawei_tokens.json` live strictly outside Git (`chmod 600` / `chmod 700`); `SOUL.md` untracked | `.gitignore`, `scripts/guard/secret-scan.sh` |
-| **5. Automated Pre-Merge Guards** | `secret-scan.sh --tree` + `pii-review.py --diff` + `695`-entry SHA-256 manifest check in CI | `.github/workflows/ci.yml` (`guards` job) |
-| **6. Controlled Promotion & Rollback** | Exact-SHA human approval (`APPROVE RELEASE <full-sha>`), hash-checked `deploy_hermes_runtime.py`, and `rollback_restore.sh` | [`AGENTS.md`](AGENTS.md), [`docs/rollback-restore.md`](docs/rollback-restore.md) |
-| **7. Independent Watchdog & Auth** | Linux cron `scripts/health_check.py` uses per-session `.bridge-token` Bearer auth, RAM+swap thresholds, and HTML-escaped Telegram fallback | `tests/scripts/test_health_check.py` |
+| Layer | Enforcement Mechanism | Code / Verification Surface |
+| :---: | :--- | :--- |
+| **1. Admission** | Fail-closed `plugins/department-router/` (`pre_gateway_dispatch`) + platform user allowlists | [`tests/test_router.py`](tests/test_router.py) &middot; [`test_department_router_plugin.py`](tests/plugins/test_department_router_plugin.py) |
+| **2. Zero Raw JIDs** | Pydantic v2 recursive validators reject group/LID strings; skip logs emit 10-char SHA-256 `chat_fp` only | [`router/handoff.py`](router/handoff.py) &middot; [`plugins/department-router/__init__.py`](plugins/department-router/__init__.py) |
+| **3. Execution** | Inherited `28`-cmd `command_allowlist`, `300s` HITL approval prompts, SSRF RFC 1918/loopback blocks | [`scripts/sync_department_profiles.py`](scripts/sync_department_profiles.py) |
+| **4. Secret Boundary** | `.env`, `departments.local.yaml`, and `huawei_tokens.json` live strictly outside Git (`chmod 600`); `SOUL.md` untracked | [`.gitignore`](.gitignore) &middot; [`scripts/guard/secret-scan.sh`](scripts/guard/secret-scan.sh) |
+| **5. Pre-Merge CI** | `secret-scan.sh --tree` + `pii-review.py --diff` + `695`-entry SHA-256 manifest validation + README hygiene guard | [`.github/workflows/ci.yml`](.github/workflows/ci.yml) &middot; [`test_readme_front_door.py`](tests/guard/test_readme_front_door.py) |
+| **6. Controlled Release** | Exact-SHA human approval (`APPROVE RELEASE <full-sha>`), hash-checked `deploy_hermes_runtime.py`, and dry-run `rollback_restore.sh` | [`AGENTS.md`](AGENTS.md) &middot; [`docs/rollback-restore.md`](docs/rollback-restore.md) |
+| **7. Watchdog Auth** | Linux cron `health_check.py` uses per-session `.bridge-token` Bearer auth, RAM+swap thresholds, and HTML-escaped Telegram fallback | [`scripts/health_check.py`](scripts/health_check.py) &middot; [`test_health_check.py`](tests/scripts/test_health_check.py) |
 
-### Live VPS Topology & Deployment Workflow
+### Live VPS Topology & Transparent Monthly Operating Cost
 
-| Component | Live VPS Path (`Ubuntu 24.04 | Python 3.14.9 | 1.9 GiB RAM`) |
+| Component | Live VPS Path (`Ubuntu 24.04 · Python 3.14.9 · 1.9 GiB RAM`) |
 | :--- | :--- |
 | **SSOT Repository (Sole Dev Repo)** | `/home/ubuntu/hermes-agent-personal_assistant-work` |
 | **Hermes Runtime Home (`$HERMES_HOME`)** | `/home/ubuntu/.hermes` (`config.yaml`, `state.db`, `profiles/`, `cron/`, `backups/`) |
-| **Upstream Framework Checkout (Deployment-Managed)** | `/home/ubuntu/.hermes/hermes-agent` (`v1.0.7` + 4 pinned overlays; Webapp `:9120` behind Caddy `:29800`) |
+| **Framework Checkout (Deployment-Managed)** | `/home/ubuntu/.hermes/hermes-agent` (`v1.0.7` + `4` pinned overlays; Webapp `:9120` behind Caddy `:29800`) |
 | **Private Secrets (Outside Git)** | `~/.hermes/.env`, `~/.hermes/secrets/departments.local.yaml`, `~/secrets/huawei_tokens.json` (`chmod 600`) |
 
-Deployment follows a strict, non-destructive flow (see [`RUNBOOK.md`](RUNBOOK.md) and [`docs/git_workflow.md`](docs/git_workflow.md)):
-1. Merge verified PR to `main` after all 3 CI jobs pass and exact-SHA approval is granted.
-2. Sync SSOT repo on VPS (`git pull --ff-only origin main`).
-3. Deploy hash-verified managed files via `scripts/deploy_hermes_runtime.py` and sync native profiles via `scripts/sync_department_profiles.py`.
-4. Confirm zero drift (`bash scripts/monitor/drift_check.sh` -> `PASS drift=0`) and run `scripts/health_check.py --dry-run`.
+| Cost Category | Service / Configuration | Monthly Spend |
+| :--- | :--- | :---: |
+| **24/7 Compute** | Ubuntu 24.04 VPS (`2 vCPU / 1.9 GiB RAM / 40 GB SSD`, Singapore) | `~$0.84 / mo` (`~$10.08 / yr`) |
+| **Messaging & HTTPS** | Local Baileys `7.0.1` loopback bridge + Telegram Bot API + Caddy HTTPS | `$0.00 / mo` |
+| **Deterministic Automation** | `11` of `13` active jobs run `no_agent: true` (health, med chain, Huawei sync, git hygiene, logrotate) | `$0.00 / mo` |
+| **Web Research & Extraction** | `11`-key Tavily free pool + DDGS + Trafilatura + Crawl4AI + Jina Reader + Agent Reach `1.6.2` | `$0.00 / mo` |
+| **LLM Inference** | Daily synced free/fast tiers ([`sync_free_models.py`](scripts/sync_free_models.py)) + Codex OAuth + DeepSeek V4.1 fallback | `~$0.60 - $3.00 / mo` |
 
-### Transparent Operating Cost Profile
+---
 
-| Cost Item | Service / Setup | Typical Monthly Spend |
+## ⚠️ Known Limitations, Technical Debt & Grounded Roadmap
+
+| Category | Current Limitation / Honest Debt | Grounded Next Step |
 | :--- | :--- | :--- |
-| **24/7 Always-On Compute** | Ubuntu 24.04 VPS (`2 vCPU / 1.9 GiB RAM / 40 GB SSD`, Singapore) | `~$0.84 / mo` (`~$10.08 / yr`) |
-| **WhatsApp, Telegram, Webapp & Mobile** | Local Baileys `7.0.1` loopback bridge + Telegram Bot API + Caddy HTTPS | `$0.00 / mo` |
-| **Deterministic Crons & Wearable Sync** | `11` of `13` active jobs run `no_agent: true` (health, med chain, Huawei sync, git hygiene, logrotate) | `$0.00 / mo` |
-| **Web Search & Extraction** | `11`-key Tavily free-tier pool + DDGS + Trafilatura + Crawl4AI + Jina Reader + Agent Reach `1.6.2` | `$0.00 / mo` |
-| **LLM Inference** | Daily synced free/fast tiers (`scripts/sync_free_models.py`) + Codex OAuth + DeepSeek V4.1 fallback | `~$0.60 - $3.00 / mo` (usage-dependent) |
+| **Cross-Dept Tool Dispatch** | Inbound admission (`plugins/department-router/`) and 8-profile multiplexing are live; [`HandoffBroker`](router/handoff.py) and [`OnboardingManager`](router/onboarding.py) remain unit-tested seams pending cross-group write policy approval. | Wire `HandoffBroker` tool calls and owner-gated group onboarding once cross-group dispatch policies are finalized. |
+| **Host Isolation & Concurrency** | Runs on one `1.9 GiB RAM` VPS with `terminal.backend: local` (`85%` disk used) and JSON-backed handoff acks. | Move to containerized shell isolation (`terminal.backend: docker`), SQLite-backed handoff locks, and per-department SQLite FTS5 DBs. |
+| **WhatsApp Adapter** | Baileys `7.0.1` relies on an unofficial WebSocket protocol for `$0` personal group support. | Swap transport adapter to Slack Bolt, Microsoft Teams, or Meta WhatsApp Cloud API for commercial multi-tenant deployments. |
+| **Tracked Minor Runtime Debt** | [`scripts/health_check.py`](scripts/health_check.py) still carries legacy fallback ID constants; one external `nous` OAuth provider needs manual re-login (aliases already rerouted); one harmless legacy `bot_2` entry remains in `sessions.json`; Google OAuth Testing tokens expire every 7 days. | Move `health_check.py` fallback IDs strictly to `.env` in a dedicated code-hygiene PR; upgrade Google OAuth to verified production credentials when unattended Drive sync expands. |
+| **Cold Archive Tiering (`C-02`)** | Active `state.db` retains 60 days (`auto_prune: false`) following the Dec 16 `3.55 GiB` recovery. | Implement `$0` (`no_agent: true`) `.jsonl.gz` staging + `md5Checksum` Verify-Before-Prune Drive archiving + on-demand `session-cold-archive` skill. |
+| **Context DB Roadmap (`OpenViking`)** | `volcengine/OpenViking` is **not** run as a live daemon on the `1.9 GiB` VPS to protect RAM headroom. | Adopt `viking://` virtual FS, 3-tier `L0 -> L1 -> L2` progressive context loading (`83-96%` target token savings), directory-scoped department retrieval, and session-to-memory compilation when host RAM scales. |
 
 ---
 
-## Known Limitations, Technical Debt & Grounded Roadmap
-
-Retaining honest engineering boundaries and unresolved operational debt:
-
-1. **Cross-Department Handoff Broker Live Tool Wiring (Next Slice):** Inbound fail-closed admission (`plugins/department-router/`) and 8-profile multiplexing (`gateway.profile_routes`) are live in production. Live cross-department LLM tool execution through `HandoffBroker` (`router/handoff.py`) and interactive WhatsApp onboarding triggers (`router/onboarding.py`) remain decoupled behind unit-tested Python interfaces pending owner-approved cross-group dispatch policies.
-2. **Single-Host Resource & Shell Sandboxing Ceiling:** Live execution runs on a single `1.9 GiB RAM` VPS with `terminal.backend: local` (`~718 MB` RAM available, `85%` disk used) and JSON-backed handoff acknowledgements. Future scaling targets containerized shell isolation (`terminal.backend: docker` with dropped Linux capabilities), SQLite-backed `HandoffBroker` locks, and per-department SQLite FTS5 databases.
-3. **Channel Adapter Trade-Off:** Baileys `7.0.1` provides zero-fee personal WhatsApp support but relies on an unofficial WebSocket protocol. Commercial multi-tenant deployments should swap this transport for official Slack Bolt, Microsoft Teams, or Meta WhatsApp Cloud APIs.
-4. **Known Minor Runtime Technical Debt (Tracked Honestly):**
-   - `scripts/health_check.py` still contains legacy default chat/LID fallback constants that should be moved strictly to environment variables in a future code-hygiene PR.
-   - One expired external OAuth provider (`nous`, `invalid_grant`) requires manual interactive re-login if needed; `scripts/sync_free_models.py` already automatically reroutes affected aliases (`q4`, `solar`) away from broken providers.
-   - One harmless legacy `bot_2` key remains in runtime `sessions.json` (while `state.db` `gateway_routing` is clean).
-   - Unattended Google OAuth apps in Testing mode expire refresh tokens every 7 days, requiring re-authorization or verified production OAuth credentials.
-5. **Planned Deterministic Cold-Archive Tiering (`C-02`):** Following the Dec 16 `3.55 GiB -> 206.51 MB` SQLite recovery (`retention_days: 60`, `auto_prune: false`), planned zero-LLM-cost (`no_agent: true`) tiering will stage daily compressed `.jsonl.gz` snapshots, upload periodically to Google Drive with strict `md5Checksum` Verify-Before-Prune checks, and expose historical search via an on-demand `session-cold-archive` skill.
-6. **Planned Context Database Upgrade (`volcengine/OpenViking` - Architecture Roadmap, Not Yet Active as a Live Daemon on `1.9 GiB` VPS):**
-   - **`viking://` Virtual Filesystem Context Model:** Organizes resources, skills, and per-department memory under hierarchical URIs (`viking://resources/`, `viking://agent/skills/`, `viking://user/{dept_id}/memories/`).
-   - **3-Tier Progressive Context Loading (`L0 -> L1 -> L2`):** Loads compact `L0` abstracts (`~100` tokens) first, expands to `L1` structural overviews (`~2,000` tokens) when relevant, and loads full `L2` payloads on demand (targeting `83-96%` token reduction over flat injection).
-   - **Directory-Scoped Recursive Retrieval:** Maps directly onto the 8 department namespaces to enforce directory-level isolation during semantic lookup.
-   - **Automatic Session-to-Memory Compilation:** Extracts durable operational decisions from completed sessions without bloating active `state.db` tables.
-
----
-
-## Repository Documentation Map
+## 📚 Repository Documentation Map
 
 | Category | Document | Audience & Scope |
 | :--- | :--- | :--- |
-| **Governance & Constitution** | [`AGENTS.md`](AGENTS.md) | Operator constitution (v4), single-SSOT Git boundaries, evidence labels, nightly hygiene protocol |
-| **Multi-Agent Architecture** | [`docs/architecture/multi-agent-department-router-adr.md`](docs/architecture/multi-agent-department-router-adr.md) | Live 8-department routing ADR (`DEC-001` to `DEC-010`), fail-closed plugin, onboarding & handoff invariants |
+| **Governance Constitution** | [`AGENTS.md`](AGENTS.md) | Operator constitution (v4), single-SSOT Git boundaries, evidence labels, nightly hygiene protocol |
+| **Multi-Agent ADR** | [`docs/architecture/multi-agent-department-router-adr.md`](docs/architecture/multi-agent-department-router-adr.md) | Live 8-department routing ADR (`DEC-001` to `DEC-010`), fail-closed plugin, onboarding & handoff invariants |
 | **Operations Runbook** | [`RUNBOOK.md`](RUNBOOK.md) | Live Ubuntu VPS (`v1.0.7`) service management, Caddy/Webapp, backups, SQLite recovery, troubleshooting |
-| **Developer & Git Workflow** | [`docs/git_workflow.md`](docs/git_workflow.md) | Onboarding, `/xcute` 5-phase TDD flow, 5 local guards, PR CI release gates, nightly cron collision fence |
-| **Upstream Overlay Patches** | [`patches/upstream-hermes/README.md`](patches/upstream-hermes/README.md) | Active `v1.0.7` 4-patch series (`hermes-v107-runtime-lock.json`) and historical `v0.17.0` / `v0.21.0` lineage |
-| **Monitoring & Rollback** | [`docs/monitor-stack.md`](docs/monitor-stack.md) | `health_check.py`, `drift_check.sh`, `sync_free_models.py`, nightly crons, and [`docs/rollback-restore.md`](docs/rollback-restore.md) |
-| **Web & Tool Integrations** | [`integrations/README.md`](integrations/README.md) | `hybrid-web`, `search-cascade`, `Agent Reach 1.6.2`, `Crawl4AI`, `MarkItDown`, `Browser-Use`, and MCP servers |
-| **Wearable Telemetry Subsystem** | [`huawei-health-sync/README.md`](huawei-health-sync/README.md) | Reverse-engineered Asia DRA cloud client, indoor workout reconstructor, energy math, and cron contract |
-| **Operations Ledger & Sync** | [`operations/README.md`](operations/README.md) | Cross-channel coordination ledger policy and [`sync/SYNC-MECHANISM.md`](sync/SYNC-MECHANISM.md) |
-| **Historical Lineage & Archives** | [`DECISIONS.md`](DECISIONS.md), [`PROGRESS.md`](PROGRESS.md), [`PRD.md`](PRD.md) | Chronological June-August 2026 WSL2/VPS migration logs and [`docs/archive/2026-11-legacy-briefs/ARCHIVE_MANIFEST.md`](docs/archive/2026-11-legacy-briefs/ARCHIVE_MANIFEST.md) |
+| **Developer & CI Guide** | [`docs/git_workflow.md`](docs/git_workflow.md) | Clean-clone onboarding, `/xcute` 5-phase TDD flow, 5 local guards, PR CI gates, nightly cron fence |
+| **Upstream Overlay Patches** | [`patches/upstream-hermes/README.md`](patches/upstream-hermes/README.md) | Active `v1.0.7` 4-patch series ([`hermes-v107-runtime-lock.json`](docs/reconciliation/hermes-v107-runtime-lock.json)) & historical lineage |
+| **Monitoring & Rollback** | [`docs/monitor-stack.md`](docs/monitor-stack.md) &middot; [`docs/rollback-restore.md`](docs/rollback-restore.md) | `health_check.py`, `drift_check.sh`, `sync_free_models.py`, nightly crons, and dry-run restore procedures |
+| **Integrations & Research** | [`integrations/README.md`](integrations/README.md) | `hybrid-web`, `search-cascade`, `Agent Reach 1.6.2`, `Crawl4AI`, `MarkItDown`, `Browser-Use`, and MCP servers |
+| **Wearable Telemetry** | [`huawei-health-sync/README.md`](huawei-health-sync/README.md) | Reverse-engineered Asia DRA cloud client, indoor workout reconstructor, energy math, and cron contract |
+| **Operations Ledger & Sync** | [`operations/README.md`](operations/README.md) &middot; [`sync/SYNC-MECHANISM.md`](sync/SYNC-MECHANISM.md) | Cross-channel coordination ledger policy and historical WSL2-era mirror reference |
+| **Historical Archives** | [`DECISIONS.md`](DECISIONS.md) &middot; [`PROGRESS.md`](PROGRESS.md) &middot; [`PRD.md`](PRD.md) | Chronological June-August 2026 logs & [`docs/archive/2026-11-legacy-briefs/ARCHIVE_MANIFEST.md`](docs/archive/2026-11-legacy-briefs/ARCHIVE_MANIFEST.md) |
 
 ---
 
-## License & Attribution
+<div align="center">
 
-Released under the [MIT License](LICENSE). Built on top of the open-source **Nous Research Hermes Agent** runtime (`v1.0.7`, MIT).
+## 📄 License & Attribution
+
+Released under the **[MIT License](LICENSE)**. Built on top of the open-source **[Nous Research Hermes Agent](https://github.com/NousResearch/hermes-agent)** runtime (`v1.0.7`, MIT).
+
+</div>
