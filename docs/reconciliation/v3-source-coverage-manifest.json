@@ -474,7 +474,7 @@
       "destination": null,
       "kind": "source-only",
       "source": "hooks/med-auto-confirm/handler.py",
-      "source_sha256": "3152703e23d52fdadfab1c239c3d1faed1a4cc74010c5ce3baadc8b55ec351e3"
+      "source_sha256": "67b286af1d9215b3235d5b152aaa22f122fb52ceac17a8ed70bc205c3c6a2b4e"
     },
     {
       "destination": "/home/ubuntu/.hermes/hooks/med-auto-confirm/test_hook_chain.py",
@@ -486,7 +486,7 @@
       "destination": "/home/ubuntu/.hermes/hooks/med-auto-confirm/test_med_auto_confirm.py",
       "kind": "runtime-deploy",
       "source": "hooks/med-auto-confirm/test_med_auto_confirm.py",
-      "source_sha256": "3964bdb7c16a6c00072eb29a65890c6e3a7f1e35ede332ba8e09eb744f05d8aa"
+      "source_sha256": "e8cadc93d1cbb9bec79f47d367392c40d088fd5c97c91fb13b73ff2dd93a1e74"
     },
     {
       "destination": "/home/ubuntu/.hermes/hooks/skill-trigger/HOOK.yaml",
@@ -1140,7 +1140,7 @@
       "destination": "/home/ubuntu/.hermes/scripts/whatsapp-bridge/bridge.reconnect.test.mjs",
       "kind": "runtime-deploy",
       "source": "scripts/whatsapp-bridge/bridge.reconnect.test.mjs",
-      "source_sha256": "e98dc78b1039677504ec39474da6c4502ba77b37ca11f3c93a27d208c2cd4ca4"
+      "source_sha256": "268ec8dee356279a09d721122bc2b4c7177ea2fb424475fb0d609d4198f50e4f"
     },
     {
       "destination": "/home/ubuntu/.hermes/scripts/whatsapp-bridge/reconnect-controller.js",
@@ -2298,7 +2298,7 @@
       "destination": "/home/ubuntu/.hermes/skills/devops/vps-audit-sync-handoff/SKILL.md",
       "kind": "runtime-deploy",
       "source": "skills/devops/vps-audit-sync-handoff/SKILL.md",
-      "source_sha256": "33eb229ad792a22f26fca3e6897b1424980d19553489015a598876dcae9bdce9"
+      "source_sha256": "d764f59184bf8d30e4e1614254bb8d8200eb590ce0ae8afca59858d46a95c64c"
     },
     {
       "destination": null,
@@ -2472,7 +2472,7 @@
       "destination": "/home/ubuntu/.hermes/skills/devops/whatsapp-bridge-maintenance/SKILL.md",
       "kind": "runtime-deploy",
       "source": "skills/devops/whatsapp-bridge-maintenance/SKILL.md",
-      "source_sha256": "f5c5b2e02cd51fdc182832881ed5e58683947f39bdc2ccce7589a3f9d714b107"
+      "source_sha256": "5d357b76613acf7b54221040768b6cd95984739228c059422c5f68a07b4b9b5c"
     },
     {
       "destination": "/home/ubuntu/.hermes/skills/devops/whatsapp-bridge-maintenance/references/bridge-405-reconnect-storm-2026-07-29.md",
@@ -2610,7 +2610,7 @@
       "destination": "/home/ubuntu/.hermes/skills/med-tracker/SKILL.md",
       "kind": "runtime-deploy",
       "source": "skills/med-tracker/SKILL.md",
-      "source_sha256": "c338e56c72b3705b2ed2a9f95318d75a784075e9fc95f4a50f8e28a9321c48b3"
+      "source_sha256": "c1e10099ad5d1effe9261b5fc7ab66ba1b793e1eb0a04ca4d3e08d57cda0203d"
     },
     {
       "destination": "/home/ubuntu/.hermes/skills/med-tracker/references/20260729-cli-confirmation-and-future-intent.md",
@@ -3120,7 +3120,7 @@
       "destination": "/home/ubuntu/.hermes/skills/research/medication-safety-research/SKILL.md",
       "kind": "runtime-deploy",
       "source": "skills/research/medication-safety-research/SKILL.md",
-      "source_sha256": "e7ca8f45213737a23c66576114f470ff7d58f4b8876c28d8ee2b1a8534691780"
+      "source_sha256": "f4e43431f807af38a56265626550f0303bf8e7733205dec31a8ab7c959c5785a"
     },
     {
       "destination": "/home/ubuntu/.hermes/skills/research/medication-safety-research/references/acute-prodrome-supplement-evaluation.md",
@@ -3174,7 +3174,7 @@
       "destination": "/home/ubuntu/.hermes/skills/research/medication-safety-research/references/ppi-tb-steroid-interactions.md",
       "kind": "runtime-deploy",
       "source": "skills/research/medication-safety-research/references/ppi-tb-steroid-interactions.md",
-      "source_sha256": "9f3b2571e0babad9a64fdf79ccad9fe87f1712e1a187d0b989682ac673ff25fb"
+      "source_sha256": "920008026f84dc79f28783cbb68b1031967cebf5ee0fc7c82e9d5564a579f6f9"
     },
     {
       "destination": "/home/ubuntu/.hermes/skills/research/medication-safety-research/references/same-day-short-dose-swapping-and-pharmacy-briefing.md",

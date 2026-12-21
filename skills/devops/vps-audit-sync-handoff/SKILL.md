@@ -236,8 +236,7 @@ Reusable command/report pattern: `references/bounded-source-closure.md`.
 Full technique: `references/live-source-census.md`.
 
 ## References
-- `references/session-db-queries.md` — exact SQL patterns for session inventory on this VPS (corrupted started_at workaround).
-- `references/handoff-checklist.md` — pre-delivery checklist template.
+- `references/raw-session-export.md` — complete raw unsummarized session/conversation extraction recipe from `state.db` (read-only, preserving all prompts, tool calls, reasoning, and outputs).
 - `references/multi-auditor-fairness.md` — provenance commands + aligned ADD-only instruction template for multi-auditor comparisons.
 - `references/multi-auditor-git-coordination.md` — pre-merge verification-prompt template + branch-divergence/scp-dirty-state diagnosis recipes + unilateral-reorg conflict playbook.
 - `references/read-only-audit-techniques.md` — read-only verification recipes: patch reverse-check, mtime attribution, light DB checks, process identity proof, GitHub capability probe, crash-loop forensics, manifest SHA provenance.

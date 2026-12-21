@@ -107,5 +107,114 @@ class TestExactUserConfirmations(unittest.TestCase):
             self.assertEqual(command[-1], text)
 
 
+
+
+class TestClauseBoundMultiClockAndAmPm(unittest.TestCase):
+    """P0 2026-12-21: Regression suite for Dec 16-20 meal+CC multi-clock & 12h AM/PM incidents."""
+
+    def test_dec16_colloquial_1_10_at_afternoon_resolves_pm(self):
+        now = datetime(2026, 12, 16, 13, 15)
+        parsed = handler._parse_time("Dah makan cc jam 1.10", now)
+        self.assertEqual(parsed, datetime(2026, 12, 16, 13, 10))
+
+    def test_explicit_zero_padded_24h_stays_morning(self):
+        now = datetime(2026, 12, 16, 13, 15)
+        parsed = handler._parse_time("Dah makan akurit jam 06:10", now)
+        self.assertEqual(parsed, datetime(2026, 12, 16, 6, 10))
+
+    def test_dec17_if_and_cc_same_sentence_dan_split(self):
+        msg = "Aku berbuka IF pada jam 1.10pm dengan oat dan dah makan cc jam 1.13pm."
+        clock_text, hold = handler._extract_med_clause_text(msg)
+        self.assertIsNone(hold)
+        parsed = handler._parse_time(clock_text, datetime(2026, 12, 17, 13, 16))
+        self.assertEqual(parsed, datetime(2026, 12, 17, 13, 13))
+
+    def test_dec18_numbered_list_if_and_cc(self):
+        msg = "1. Aku berbuka puasa IF jam ~2pm.\n4. Then aku dah makan cc jam 3.35pm"
+        clock_text, hold = handler._extract_med_clause_text(msg)
+        self.assertIsNone(hold)
+        parsed = handler._parse_time(clock_text, datetime(2026, 12, 18, 15, 53))
+        self.assertEqual(parsed, datetime(2026, 12, 18, 15, 35))
+
+    def test_dec19_btw_cc_with_trailing_period(self):
+        msg = "Aku berbuka IF jam 2pm dengan air protein. Btw aku dah makan cc jam 3.05pm."
+        clock_text, hold = handler._extract_med_clause_text(msg)
+        self.assertIsNone(hold)
+        parsed = handler._parse_time(clock_text, datetime(2026, 12, 19, 16, 23))
+        self.assertEqual(parsed, datetime(2026, 12, 19, 15, 5))
+
+    def test_dec20_exact_owner_message_uses_3_15pm_not_2_05pm(self):
+        msg = (
+            "[Sun 2026-12-20 19:17:00 +08] Aku actually dah berbuka IF jam 2.05pm "
+            "dengan air protein baru 5 sudu plus 2 biji pisang plus 3 sudu serbuk coklat, "
+            "macam biasa. Dan seketul kecil sederhana ayam bakar semalam, bahagian dada. "
+            "Tu je for now. Dah makan cc jam 3.15pm"
+        )
+        clock_text, hold = handler._extract_med_clause_text(msg)
+        self.assertIsNone(hold)
+        parsed = handler._parse_time(clock_text, datetime(2026, 12, 20, 19, 17))
+        self.assertEqual(parsed, datetime(2026, 12, 20, 15, 15))
+
+    def test_ambiguous_two_meds_two_clocks_holds_without_write(self):
+        msg = "Dah makan letram jam 11.00am dan dah makan cc jam 3.15pm"
+        clock_text, hold = handler._extract_med_clause_text(msg)
+        self.assertEqual(clock_text, "")
+        self.assertIsNotNone(hold)
+        self.assertIn("HOLD multiple clocks", hold)
+
+    def test_med_clause_without_clock_in_multi_clock_message_holds(self):
+        msg = "Berbuka IF jam 2.05pm, snack jam 4.00pm. Dah makan cc tadi."
+        clock_text, hold = handler._extract_med_clause_text(msg)
+        self.assertEqual(clock_text, "")
+        self.assertIsNotNone(hold)
+        self.assertIn("no clock bound", hold)
+
+
+class TestFutureIntentGuard(unittest.TestCase):
+    """P0 2026-11-22: "Letram jap lagi" was auto-confirmed at the protein-drink time."""
+
+    INCIDENT = (
+        "[Sun 2026-11-22 20:15:36 +08] Okay baik, thanks. Jam window 3 as for now "
+        "actually last 8.08pm (air protein).\n\nCuma considering jadi belanja family "
+        "aku makan, malam ni maybe akan ada window 4. Letram jap lagi aku update balik."
+    )
+
+    def test_incident_message_names_future_clause(self):
+        clause = handler._future_intent_clause(self.INCIDENT)
+        self.assertIsNotNone(clause)
+        self.assertIn("letram", clause.lower())
+        self.assertIn("jap lagi", clause.lower())
+
+    def test_incident_message_writes_nothing(self):
+        calls = []
+
+        def fake_run(command, **kwargs):
+            calls.append(command)
+
+        with patch.object(handler, "_audit") as audit, \
+             patch.object(handler.subprocess, "run", side_effect=fake_run):
+            handler.handle("agent:start", {"message": self.INCIDENT})
+
+        self.assertEqual(calls, [])
+        self.assertTrue(any("future-intent-drug-clause" in str(c) for c in audit.call_args_list))
+
+    def test_real_past_confirmation_is_not_blocked(self):
+        self.assertIsNone(handler._future_intent_clause("Dah makan letram dan dexa pagi jam 9.55am"))
+        self.assertIsNone(handler._future_intent_clause("Dah makan akurit dan pyridoxine jam 7.30am"))
+
+    def test_future_marker_in_another_clause_does_not_block(self):
+        text = "Dah makan letram 8.30pm, nanti aku update cc"
+        self.assertIsNone(handler._future_intent_clause(text))
+
+    def test_belum_blocks(self):
+        self.assertIsNotNone(handler._future_intent_clause("Belum makan cc lagi jam 4.30pm"))
+
+    def test_future_marker_without_drug_is_ignored(self):
+        self.assertIsNone(handler._future_intent_clause("Aku jap lagi nak balik rumah jam 8pm"))
+
+    def test_nak_ambil_blocks(self):
+        self.assertIsNotNone(handler._future_intent_clause("Nak ambil letram malam nanti jam 9pm"))
+
+
 if __name__ == "__main__":
     unittest.main()

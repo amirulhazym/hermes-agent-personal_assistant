@@ -17,6 +17,10 @@ When you see ANY drug name or shorthand in a user message:
 5. **THIRD** only use the `drug_id` returned by the resolve script
 6. If resolve returns `UNKNOWN`, ask the user which drug they mean
 
+### Mixed meal and CC clocks
+
+The `med-auto-confirm` hook binds each clock to its own medication clause before confirming, so a meal/IF timestamp never overwrites a later CC or medication timestamp, and fails closed (`HOLD`) on ambiguous multi-clock statements. For CC in a multi-clock message, inspect `/home/ubuntu/.hermes/logs/med-auto-confirm-audit.log` if needed to verify the selected timestamp. For explicitly corrected CC times only, if today's Slot C contains exactly calcium and calcitriol taken together and nothing else, dry-run then use `HERMES_HOME=/home/ubuntu/.hermes python3 /home/ubuntu/.hermes/scripts/med_confirm.py --update C HH:MM`, and verify both drug timestamps with `--check C`. Never use slot-level update if any other C drug is present, do not re-confirm a compound after its first write because the atomic compound path rejects conflicting prior times, and never patch runtime hooks directly outside the GitHub SSOT workflow.
+
 ### Quoted Transcript Guard
 
 Inbound messages containing pasted WhatsApp transcript lines such as `[24/07, 6:00 am] Sender:` are discussion/history, not fresh medication confirmations. The gateway hook must reject the entire message before scanning completion words or drug names inside quoted history. Regression test: `test_quoted_whatsapp_transcript_is_not_confirmation`.
@@ -230,6 +234,11 @@ When user specifies a **drug name** instead of slot letter, map to the correct s
 | "calcitriol", "vitamin D" | `calcitriol` | C |
 | "b-complex", "swisse", "vitamin B" | `b_complex` | C (Rabu/Sabtu only) |
 | "letram mlm", "levetiracetam mlm", "levetiracetam malam" | `levetiracetam_e` | E (after 7pm) |
+
+**Resolve explicit slot qualifiers before numeric time, then check active-slot status:**
+- A user-stated qualifier such as "pagi", "tengahari", or "petang" is semantic slot context and takes precedence over a numeric clock that falls on a resolver boundary (for example, "dexa pagi jam 11am" means `dexamethasone_1` in B, not C).
+- Before logging any resolved drug, inspect today's live taper/active slots. Never write a drug into a slot that is inactive for the current phase. Calcium + Calcitriol (CC) remain their own two components even when a Dexa dose formerly grouped in C is inactive.
+- If explicit words and live schedule still conflict, ask a concise disambiguation question before writing.
 
 **Time-based disambiguation for drugs in multiple slots:**
 - If user says just "dexa" (no time context), check current MYT time:
