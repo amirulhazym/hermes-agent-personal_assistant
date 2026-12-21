@@ -206,3 +206,100 @@ class TestSyncDepartmentProfiles(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_apply_profile_inheritance_and_bloat_disable(tmp_path: Path) -> None:
+    import scripts.sync_department_profiles as sdp
+
+    hermes_home = tmp_path / ".hermes"
+    (hermes_home / "skills").mkdir(parents=True)
+    root_cfg = {
+        "command_allowlist": ["python3 /home/ubuntu/.hermes/scripts/med_confirm.py", "git status"],
+        "session_reset": {"mode": "both", "idle_minutes": 240, "at_hour": 4},
+        "skills": {"external_dirs": ["~/.agents/skills"], "template_vars": True},
+        "model_aliases": {"free-auto": {"provider": "gmi", "model": "deepseek-ai/deepseek-v4.1-flash-1017"}},
+    }
+    prof_cfg = {
+        "command_allowlist": ["execute_code"],
+        "plugins": {"enabled": ["qqbot", "weixin", "google"]},
+    }
+    merged = sdp.apply_profile_inheritance(root_cfg, prof_cfg, hermes_home)
+    assert len(merged["command_allowlist"]) == 2
+    assert merged["session_reset"]["idle_minutes"] == 240
+    assert str(hermes_home / "skills") in merged["skills"]["external_dirs"]
+    assert "~/.agents/skills" in merged["skills"]["external_dirs"]
+    assert "hermes-session-reset-policy" in merged["plugins"]["enabled"]
+    assert "search-cascade" in merged["plugins"]["enabled"]
+    assert "qqbot" not in merged["plugins"]["enabled"]
+    assert "weixin" not in merged["plugins"]["enabled"]
+    assert "qqbot" in merged["plugins"]["disabled"]
+    assert "weixin" in merged["plugins"]["disabled"]
+    assert merged["model_aliases"]["free-auto"]["provider"] == "gmi"
+
+
+def test_retire_legacy_health_symlinks_moves_without_deleting(tmp_path: Path) -> None:
+    import scripts.sync_department_profiles as sdp
+
+    hermes_home = tmp_path / ".hermes"
+    target = hermes_home / "skills" / "med-tracker"
+    target.mkdir(parents=True)
+    prof_dir = hermes_home / "profiles" / "health-specialist"
+    (prof_dir / "skills").mkdir(parents=True)
+    link = prof_dir / "skills" / "med-tracker"
+    link.symlink_to(target)
+
+    backup_dir = hermes_home / "backups"
+    moved = sdp._retire_legacy_health_symlinks(prof_dir, backup_dir, "20261221")
+    assert moved == ["med-tracker"]
+    assert not link.exists() and not link.is_symlink()
+    assert (backup_dir / "legacy-health-skill-links-20261221" / "med-tracker").is_symlink()
+
+
+def test_apply_profile_inheritance_and_bloat_disable(tmp_path: Path) -> None:
+    import scripts.sync_department_profiles as sdp
+
+    hermes_home = tmp_path / ".hermes"
+    (hermes_home / "skills").mkdir(parents=True)
+    root_cfg = {
+        "command_allowlist": ["python3 /home/ubuntu/.hermes/scripts/med_confirm.py", "git status"],
+        "session_reset": {"mode": "both", "idle_minutes": 240, "at_hour": 4},
+        "skills": {"external_dirs": ["~/.agents/skills"], "template_vars": True},
+        "model_aliases": {"free-auto": {"provider": "gmi", "model": "deepseek-ai/deepseek-v4.1-flash-1017"}},
+        "mcp_servers": {"tavily": {"url": "https://mcp.tavily.com/mcp/", "connect_timeout": 30, "timeout": 120}},
+    }
+    prof_cfg = {
+        "command_allowlist": ["execute_code"],
+        "plugins": {"enabled": ["qqbot", "weixin", "google"]},
+        "mcp_servers": {"tavily": {"url": "https://mcp.tavily.com/mcp/", "connect_timeout": 30, "timeout": 120}},
+    }
+    merged = sdp.apply_profile_inheritance(root_cfg, prof_cfg, hermes_home)
+    assert len(merged["command_allowlist"]) == 2
+    assert merged["session_reset"]["idle_minutes"] == 240
+    assert str(hermes_home / "skills") in merged["skills"]["external_dirs"]
+    assert "~/.agents/skills" in merged["skills"]["external_dirs"]
+    assert "hermes-session-reset-policy" in merged["plugins"]["enabled"]
+    assert "search-cascade" in merged["plugins"]["enabled"]
+    assert "qqbot" not in merged["plugins"]["enabled"]
+    assert "weixin" not in merged["plugins"]["enabled"]
+    assert "qqbot" in merged["plugins"]["disabled"]
+    assert "weixin" in merged["plugins"]["disabled"]
+    assert "connect_timeout" not in merged["mcp_servers"]["tavily"]
+    assert merged["model_aliases"]["free-auto"]["provider"] == "gmi"
+
+
+def test_retire_legacy_health_symlinks_moves_without_deleting(tmp_path: Path) -> None:
+    import scripts.sync_department_profiles as sdp
+
+    hermes_home = tmp_path / ".hermes"
+    target = hermes_home / "skills" / "med-tracker"
+    target.mkdir(parents=True)
+    prof_dir = hermes_home / "profiles" / "health-specialist"
+    (prof_dir / "skills").mkdir(parents=True)
+    link = prof_dir / "skills" / "med-tracker"
+    link.symlink_to(target)
+
+    backup_dir = hermes_home / "backups"
+    moved = sdp._retire_legacy_health_symlinks(prof_dir, backup_dir, "20261221")
+    assert moved == ["med-tracker"]
+    assert not link.exists() and not link.is_symlink()
+    assert (backup_dir / "legacy-health-skill-links-20261221" / "med-tracker").is_symlink()

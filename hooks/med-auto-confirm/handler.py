@@ -79,6 +79,33 @@ STATUS_QUERY_RE = re.compile(
     re.IGNORECASE,
 )
 
+# Future-intent markers (P0 fix 2026-11-22). A drug named in a future-tense
+# clause is a PLAN, never an intake. Incident: "Letram jap lagi aku update
+# balik" was auto-confirmed at 20:08 (the protein-drink time) because
+# COMPLETE_RE matched an unrelated "makan" in another clause ("belanja family
+# aku makan") and QUESTION_RE only knew "japgi", not "jap lagi".
+FUTURE_INTENT_RE = re.compile(
+    r"\b(jap\s*lagi|japgi|nanti|belum|blm|blum|tunggu|"
+    r"lepas\s+ni|selepas\s+ni|later|soon|not\s+yet|will\s+(?:take|eat)|"
+    r"akan\s+(?:makan|ambil|telan|minum)|nak\s+(?:makan|ambil|telan|minum))\b",
+    re.IGNORECASE,
+)
+
+# Compound/shorthand tokens that name a regimen drug but live outside DRUG_MAP
+# (the safety gate owns the compound expansion). Needed so "Belum makan cc lagi"
+# is recognised as a future-intent drug clause.
+COMPOUND_TOKEN_RE = re.compile(r"\bcc\b", re.IGNORECASE)
+
+# Intake verbs that make a future marker apply to the drug itself
+# ("belum MAKAN cc", "nak AMBIL letram"). "update" is deliberately absent.
+INTAKE_VERB_RE = re.compile(r"\b(makan|ambil|telan|minum)\b", re.IGNORECASE)
+
+# Clause boundaries for the future-intent scan. Commas/conjunctions included so
+# "Dah makan letram, belum makan cc" keeps the real dose separable from the plan.
+CLAUSE_SPLIT_RE = re.compile(
+    r"[.!?\n;]+|,|\s+(?:tapi|but|cuma|tetapi|namun)\s+", re.IGNORECASE
+)
+
 # Gateway messages have one leading envelope timestamp. A second WhatsApp-style
 # timestamp plus a sender label means the user pasted/quoted chat history; never
 # treat medication words inside that history as a fresh intake event.
@@ -127,7 +154,7 @@ ENV_RE = re.compile(r"^\s*\[[^\]]*\]\s*")
 # otherwise "jam 610" grabs only "61" and the trailing "0" is lost.
 TIME_RE = re.compile(
     r"(?:(?:\bpukul\b|\bjam\b|\bat\b|@|\bpada\b)\s*"
-    r"(?:(?P<ah>\d{1,2})(?:[:.](?P<am>\d{2}))?"          # jam 4.25 / jam 12:15
+    r"(?:(?P<ah>\d{1,2})[:.](?P<am>\d{2})"          # jam 4.25 / jam 12:15
     r"|(?P<bh>\d{1,2})(?P<bm>\d{2}))"              # jam 1215 / jam 610
     r"\s*(?P<ap1>am|pm)?)"
     r"|(?P<ch>\d{1,2})[:.](?P<cm>\d{2})\s*(?P<ap2>am|pm)?"   # 4.25pm / 12:15
@@ -176,30 +203,38 @@ def _parse_time(message: str, now: datetime):
         return None
     g = m.groupdict()
     ap = (g.get("ap1") or g.get("ap2") or g.get("ap3") or g.get("ap4") or "").lower()
+    raw_hour = ""
     if g.get("ah") is not None:
-        hour, minute = int(g["ah"]), int(g["am"] or 0)
+        raw_hour = g["ah"]
+        hour, minute = int(raw_hour), int(g["am"] or 0)
     elif g.get("bh") is not None:
         # Compact leader form "jam 1215" / "jam 610": explicit HHMM, treat as
-        # 24h directly. No 12h/nearest-to-now ambiguity — the user typed the
+        # 24h directly. No 12h/nearest-to-now ambiguity - the user typed the
         # full time. "610" -> 06:10, "815" -> 08:15, "2015" -> 20:15.
-        hour, minute = int(g["bh"]), int(g["bm"])
+        raw_hour = g["bh"]
+        hour, minute = int(raw_hour), int(g["bm"])
     elif g.get("ch") is not None:
-        hour, minute = int(g["ch"]), int(g["cm"] or 0)
+        raw_hour = g["ch"]
+        hour, minute = int(raw_hour), int(g["cm"] or 0)
     elif g.get("dh") is not None:
         # Bare compact "815" / "1215" / "2015": explicit HHMM, 24h directly.
-        hour, minute = int(g["dh"]), int(g["dm"])
+        raw_hour = g["dh"]
+        hour, minute = int(raw_hour), int(g["dm"])
     elif g.get("eh") is not None:
-        hour, minute = int(g["eh"]), 0
+        raw_hour = g["eh"]
+        hour, minute = int(raw_hour), 0
     else:
         return None
     if not (0 <= hour <= 23 and 0 <= minute <= 59):
         return None
+    is_compact = g.get("bh") is not None or g.get("dh") is not None
+    explicit_24h = len(raw_hour) == 2 and raw_hour.startswith("0")
     if ap:
         if ap == "pm" and hour < 12:
             hour += 12
         elif ap == "am" and hour == 12:
             hour = 0
-    elif hour <= 12 and g.get("bh") is None and g.get("dh") is None:
+    elif 1 <= hour <= 12 and not is_compact and not explicit_24h:
         # Only single-number forms without a separator (e.g. bare "8") reach
         # 12h ambiguity. Compact HHMM (bh/dh) and explicit H.MM (ah/ch) are
         # already 24h-clean by the time we get here.
@@ -321,6 +356,97 @@ def is_med_confirmation(message: str) -> bool:
     return bool(COMPLETE_RE.search(message))
 
 
+def _future_intent_clause(message: str):
+    """Return the offending clause when a drug-naming clause is future-tense.
+
+    Clause-scoped on purpose: "Dah makan letram 8.30pm, nanti aku makan cc"
+    keeps the letram dose (the marker sits in a different clause), while
+    "Letram jap lagi" must never write state.
+
+    Two tiers, so an unrelated "nanti aku update cc" does not kill a real dose:
+      A) a future marker within 40 chars AFTER a drug token ("Letram jap lagi"),
+      B) a future marker plus an intake verb anywhere in the drug clause
+         ("Belum makan cc lagi", "Nak ambil letram nanti").
+
+    Conservative by design: if a clause trips either tier the hook writes
+    nothing at all and audits the clause. A missed write leaves the slot
+    pending (recoverable — the chain reminder keeps firing and the agent can
+    log it); a phantom write is not recoverable.
+    """
+    text = ENV_RE.sub("", message or "")
+    for raw in CLAUSE_SPLIT_RE.split(text):
+        clause = raw.strip()
+        if not clause:
+            continue
+        positions = [m.start() for pattern, _s, _d in DRUG_MAP
+                     for m in [re.search(pattern, clause, re.IGNORECASE)] if m]
+        positions += [m.start() for m in COMPOUND_TOKEN_RE.finditer(clause)]
+        if not positions or not FUTURE_INTENT_RE.search(clause):
+            continue
+        for pos in positions:                                    # tier A
+            if FUTURE_INTENT_RE.search(clause[pos:pos + 40]):
+                return clause
+        if INTAKE_VERB_RE.search(clause):                         # tier B
+            return clause
+    return None
+
+
+# Secondary boundary for multi-clock clause separation (meal time vs med time).
+MULTI_CLOCK_CLAUSE_RE = re.compile(
+    r"(?:(?<!\d)\.(?!\d)|[!?;\n])+|,|\s+(?:tapi|but|cuma|tetapi|namun|btw|then|lepas\s+tu|pastu|and\s+then)\s+",
+    re.IGNORECASE,
+)
+CONJUNCTION_SPLIT_RE = re.compile(r"\s+(?:dan|and)\s+", re.IGNORECASE)
+
+
+def _clause_has_med_mention(clause: str) -> bool:
+    if COMPOUND_TOKEN_RE.search(clause) or SLOT_TOKEN_RE.search(clause):
+        return True
+    return any(re.search(pattern, clause, re.IGNORECASE) for pattern, _s, _d in DRUG_MAP)
+
+
+def _extract_med_clause_text(message: str):
+    """Return (clock_text, hold_reason) for deterministic time parsing.
+
+    Single-clock messages pass through unchanged. Multi-clock messages
+    (e.g. meal/IF time + medication time in one WhatsApp message) bind the
+    clock strictly to the clause that names the medication. Ambiguous cases
+    (zero timed med clauses, >1 clocks inside the med clause, or >1 distinct
+    med-clause clocks) return ("", hold_reason) so the hook fails closed.
+    """
+    body = ENV_RE.sub("", message or "")
+    all_clocks = list(TIME_RE.finditer(body))
+    if len(all_clocks) <= 1:
+        return message, None
+
+    raw_clauses = [c.strip() for c in MULTI_CLOCK_CLAUSE_RE.split(body) if c and c.strip()]
+    clauses = []
+    for cl in raw_clauses:
+        if _clause_has_med_mention(cl) and len(list(TIME_RE.finditer(cl))) > 1:
+            sub = [s.strip() for s in CONJUNCTION_SPLIT_RE.split(cl) if s and s.strip()]
+            clauses.extend(sub if len(sub) > 1 else [cl])
+        else:
+            clauses.append(cl)
+
+    med_clauses = [cl for cl in clauses if _clause_has_med_mention(cl)]
+    timed_med_clauses = []
+    for cl in med_clauses:
+        clocks = list(TIME_RE.finditer(cl))
+        if len(clocks) > 1:
+            return "", f"HOLD multiple clocks inside medication clause: {cl!r}"
+        if len(clocks) == 1:
+            timed_med_clauses.append((cl, clocks[0].group(0).strip().lower()))
+
+    if not timed_med_clauses:
+        return "", "HOLD multiple clocks: no clock bound to medication clause"
+
+    unique_clocks = {clk for _cl, clk in timed_med_clauses}
+    if len(unique_clocks) != 1:
+        return "", "HOLD multiple clocks: multiple medication clauses with different times"
+
+    return timed_med_clauses[0][0], None
+
+
 def _load_confirmed_times(today: str) -> dict:
     """Read currently-confirmed slot times for today from med-status.json.
 
@@ -412,11 +538,24 @@ def handle(event_type: str, context: dict) -> None:
     if not is_med_confirmation(message):
         return
 
+    # P0 2026-11-22: a future-tense drug clause is a plan, not an intake.
+    # Gate it BEFORE any time parsing / confirmation so no dose is ever
+    # stamped from a sentence like "Letram jap lagi aku update balik".
+    future_clause = _future_intent_clause(message)
+    if future_clause:
+        _audit(f"SKIP future-intent-drug-clause clause={future_clause!r} msg={message!r}")
+        return
+
     now = datetime.now()
     today = now.strftime("%Y-%m-%d")
 
-    # G-2: reject future time (>2h ahead) before evaluating any intake write.
-    time_dt = _parse_time(message, now)
+    # Clause-bound clock extraction: a message-wide first clock may belong to a
+    # meal/IF report rather than the medication clause.
+    clock_text, multi_clock_hold = _extract_med_clause_text(message)
+    if multi_clock_hold:
+        _audit(f"{multi_clock_hold} msg={message!r}")
+        return
+    time_dt = _parse_time(clock_text, now)
     if time_dt is None:
         # No parseable time. This is a CLARIFY case, not a silent rejection:
         # the agent sees the message and must ask the user for the actual
@@ -448,7 +587,7 @@ def handle(event_type: str, context: dict) -> None:
 
     mentions = decision.get("mentions", [])
     slots = {m.get("slot") for m in mentions if m.get("slot")}
-    drug_ids = list(dict.fromkeys(m.get("drug_id") for m in mentions if m.get("drug_id")))
+    drug_ids = sorted({m.get("drug_id") for m in mentions if m.get("drug_id")})
     if len(slots) != 1 or not drug_ids:
         _audit(f"HOLD safety-gate-invalid-allow decision={decision!r}: no medication write")
         return

@@ -46,6 +46,10 @@ When taking PRN Pantoprazole in the morning alongside Slot A and Slot B:
 4. **Breakfast / Lapik Perut & Slot B (Dexamethasone + Levetiracetam):**
    - Must be taken **with or immediately after food** to minimize steroid-induced gastric ulceration/gastritis (the primary reason for pantoprazole gastroprotection).
    - Ensure the gap from Slot A to Slot B is at least 1 hour (rule_001) and subsequent slot constraints (e.g. 6h gap from B to BD Slot F at 14:00/14:30) are preserved.
+   - **Intermittent Fasting (IF) & Fasting Window Conflict:**
+     - Pantoprazole itself has 0 kcal, zero macronutrients, and triggers no insulin secretion — taking pantoprazole during an IF fasting window does NOT break metabolic fasting.
+     - However, taking Dexamethasone (Slot B) on an empty stomach to maintain an ongoing fast carries high risk of steroid-induced gastric ulceration / mucosal injury, even if pantoprazole was taken (PPI reduces gastric acid output but does not provide physical mucosal buffering).
+     - Guidance for IF patients: Either (1) break the fast with a minimal gentle food buffer (e.g. light oats, small protein snack) before Slot B, or (2) if the fasting window cannot be broken yet, shift Slot B intake to align with the opening of the IF eating window, verifying that subsequent daily slot timing and daily total dose remain valid.
 
 ### Long-Term Note
 
