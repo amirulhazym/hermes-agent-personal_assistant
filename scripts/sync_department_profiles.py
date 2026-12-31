@@ -47,12 +47,20 @@ INHERITED_ROOT_KEYS = (
 )
 
 PROFILE_ENABLED_PLUGINS = (
+    "department-router",
     "hermes-session-reset-policy",
     "search-cascade",
     "hybrid-web",
     "web-trafilatura",
     "antigravity-provider",
     "openai-codex",
+)
+
+PROFILE_SYNCED_PLUGINS = (
+    "hermes-session-reset-policy",
+    "department-router",
+    "search-cascade",
+    "hybrid-web",
 )
 
 ROOT_REQUIRED_PLUGINS = (
@@ -319,6 +327,61 @@ def _deploy_plugin(repo_root: Path, hermes_home: Path, backup_dir: Path, stamp: 
         shutil.copy2(src / fname, dst / fname)
 
 
+def _plugin_tree_fingerprint(root: Path) -> list[tuple[str, bytes]]:
+    """Deterministic file listing + contents for idempotent plugin sync (ignoring .git/__pycache__)."""
+    if not root.is_dir():
+        return []
+    entries: list[tuple[str, bytes]] = []
+    for p in sorted(root.rglob("*")):
+        rel_parts = p.relative_to(root).parts
+        if ".git" in rel_parts or "__pycache__" in rel_parts or p.suffix == ".pyc":
+            continue
+        if p.is_file() and not p.is_symlink():
+            entries.append((p.relative_to(root).as_posix(), p.read_bytes()))
+    return entries
+
+
+def sync_profile_plugins(
+    hermes_home: Path,
+    profile_dir: Path,
+    profile_name: str,
+    backup_dir: Path,
+    stamp: str,
+) -> list[str]:
+    """Copy required root user plugins into an isolated profile's plugins/ dir (zero deletions, no symlinks).
+
+    Hermes v1.0.7 multiplexed profile turns run inside _async_profile_runtime_scope(profile_home),
+    where PluginManager scans only bundled plugins plus <profile_dir>/plugins/. Ensuring real
+    copies of PROFILE_SYNCED_PLUGINS exist inside every active profile guarantees
+    hermes-session-reset-policy and department-router execute for all agents without symlink warnings.
+    """
+    synced: list[str] = []
+    src_plugins_root = hermes_home / "plugins"
+    dst_plugins_root = profile_dir / "plugins"
+    dst_plugins_root.mkdir(parents=True, exist_ok=True)
+
+    for pname in PROFILE_SYNCED_PLUGINS:
+        src_dir = src_plugins_root / pname
+        if not src_dir.is_dir() or not (src_dir / "plugin.yaml").is_file():
+            continue
+        dst_dir = dst_plugins_root / pname
+        src_fp = _plugin_tree_fingerprint(src_dir)
+        if dst_dir.is_dir() and not dst_dir.is_symlink() and _plugin_tree_fingerprint(dst_dir) == src_fp:
+            synced.append(pname)
+            continue
+        if dst_dir.exists() or dst_dir.is_symlink():
+            backup_dir.mkdir(parents=True, exist_ok=True)
+            backup_target = backup_dir / f"{profile_name}-plugin-{pname}-{stamp}"
+            shutil.move(str(dst_dir), str(backup_target))
+        shutil.copytree(
+            src_dir,
+            dst_dir,
+            ignore=shutil.ignore_patterns(".git", "__pycache__", "*.pyc"),
+        )
+        synced.append(pname)
+    return synced
+
+
 def sync_live(
     *,
     registry_path: Path,
@@ -338,6 +401,7 @@ def sync_live(
         "profiles_created": [],
         "profiles_existing": [],
         "profiles_config_synced": [],
+        "profiles_plugins_synced": {},
         "legacy_symlinks_backed_up": [],
         "routes_count": len(routes),
         "dry_run": dry_run,
@@ -419,6 +483,10 @@ def sync_live(
             if soul_dst.is_file():
                 _backup_file(soul_dst, backup_dir, f"{prof_name}-SOUL-{stamp}")
             shutil.copy2(soul_src, soul_dst)
+
+        summary["profiles_plugins_synced"][prof_name] = sync_profile_plugins(
+            hermes_home, prof_dir, prof_name, backup_dir, stamp
+        )
 
         if dept_id == "health_med":
             moved = _install_health_specialist_bridge(hermes_home, prof_dir, backup_dir, stamp)
