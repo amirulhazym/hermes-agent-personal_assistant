@@ -1,4 +1,4 @@
-"""Contract tests for the live Hermes v1.0.7 runtime lock and 4 rebased surgical overlays."""
+"""Contract tests for the live Hermes v1.0.7 runtime lock and 5 rebased surgical overlays."""
 from __future__ import annotations
 
 import hashlib
@@ -13,7 +13,7 @@ def test_v107_runtime_lock_and_patch_digests():
     data = json.loads(V107_LOCK.read_text(encoding="utf-8"))
     assert data["official_release_tag"] == "v1.0.7"
     assert data["official_base_sha"] == "364f6582025d4c9c85690e1030924699f175b02d"
-    assert len(data["patch_series"]) == 4
+    assert len(data["patch_series"]) == 5
     for item in data["patch_series"]:
         p = REPO / item["path"]
         assert p.is_file(), f"Missing v1.0.7 patch: {item['path']}"

@@ -1,0 +1,47 @@
+diff --git a/hermes_cli/model_switch.py b/hermes_cli/model_switch.py
+--- a/hermes_cli/model_switch.py
++++ b/hermes_cli/model_switch.py
+@@ -1514,11 +1514,43 @@
+                 # A local-runtime alias has no credential to add: the seam's own message ("server
+                 # isn't running" / "turned off") is the actionable one, the auth hint below is noise.
+                 return st.fail_on_target(str(e))
++            rate_limit_msg = _format_codex_rate_limit_error(
++                st.provider_label, st.new_model or st.raw_input, e
++            )
++            if rate_limit_msg is not None:
++                return st.fail_on_target(rate_limit_msg)
+             return st.fail_on_target(
+                 f"{st.provider_label} is not connected: no API key or login was found for it. Add one with "
+                 f"`hermes auth add {st.target_provider}`, or pick a connected provider in /model.\n"
+                 f"  Details: {e}")
+     return None
++
++
++def _format_codex_rate_limit_error(
++    provider_label: str, requested_model: str, exc: Exception
++) -> Optional[str]:
++    """Return an accurate cooldown message when Codex raises a 429 AuthError instead of missing-auth copy."""
++    code = str(getattr(exc, "code", "") or "").strip().lower()
++    if code != "codex_rate_limited":
++        return None
++    retry_after = getattr(exc, "retry_after", None)
++    wait_hint = ""
++    if isinstance(retry_after, (int, float)) and retry_after > 0:
++        total_min = int(round(float(retry_after) / 60.0))
++        hours, mins = divmod(total_min, 60)
++        human = f"{hours}h {mins}m" if hours else f"{mins}m"
++        wait_hint = f" Quota resets in ~{human} ({int(retry_after)}s)."
++    instant_hint = ""
++    if "instant" in str(requested_model or "").lower():
++        instant_hint = (
++            " Note: ChatGPT Instant models are only available in the ChatGPT web/mobile app, "
++            "not on the Codex API endpoint."
++        )
++    return (
++        f"{provider_label} is currently rate-limited (credentials are still valid; no re-login needed)."
++        f"{wait_hint}{instant_hint}\n"
++        f"  Details: {exc}"
++    )
+ 
+ 
+ def _creds_for_current_provider(st: _Switch) -> None:

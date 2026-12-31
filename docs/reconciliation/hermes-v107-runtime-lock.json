@@ -36,6 +36,13 @@
       "path": "patches/upstream-hermes/2026-12-19_v107-whatsapp-bridge-keepalive-and-persist-pin.patch",
       "sha256": "119a0aa31b709b7b2873ee9d160dc46dee94f25a5b3404dcd7c188dfba413887",
       "description": "Use Browsers.ubuntu('Chrome'), keepAliveIntervalMs=25000, and persist WA Web version pin in SESSION_DIR/wa-version.json across restarts (cleared only on 405)."
+    },
+    {
+      "order": 5,
+      "id": "v107-codex-rate-limit-model-switch-ux",
+      "path": "patches/upstream-hermes/2027-01-01_v107-codex-rate-limit-model-switch-ux.patch",
+      "sha256": "b68ee7ad27fae9b30501cc9ce010ff8eef8de549e641af7a475f330492f5d469",
+      "description": "Distinguish Codex 429 quota cooldown AuthError from missing-auth error in /model and clarify Instant app-only availability."
     }
   ],
   "superseded_v021_overlays_count": 8
